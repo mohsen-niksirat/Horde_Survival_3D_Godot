@@ -40,6 +40,7 @@ PerformanceManager="*res://scripts/performance/performance_manager.gd"
 Localization="*res://scripts/core/localization.gd"
 Analytics="*res://scripts/core/analytics.gd"
 SceneLoader="*res://scripts/core/scene_loader.gd"
+StoreManager="*res://scripts/store/store_manager.gd"
 
 [display]
 

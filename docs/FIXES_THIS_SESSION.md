@@ -47,7 +47,12 @@
 - Achievement panel: gold ★ / gray ○ status badges per row. (achievement_panel.gd)
 - Endless milestone tracker: 5-minute intervals, signal + `endless_best_minutes` save. (run_manager.gd)
 
+## Store subsystem (integration gap)
+- **`StoreManager` was never registered as an autoload.** `scripts/store/` shipped with `tests/test_store.gd` expecting `root.get_node("StoreManager")`, so the test died on a null instance and timed out; the store was unreachable from the game too. Registered in `project.godot` autoloads. (project.godot)
+- **`test_store.gd` parse error**: `var gold_before := store.gems()` / `var gems_before_fail := store.gems()` could not infer a type because `gems()` has no declared return type through the untyped `store` node reference. Given explicit `: int`. (tests/test_store.gd)
+
 ## Verification
 - 47 headless test suites green (test_phase8 known timing flake, passes on rerun — flake predates this session).
 - All changed .gd files pass `gdparse` (gdtoolkit 4.5).
 - Godot 4.3 headless import: 0 script errors.
+- Re-run at 2026-12-16 on Godot 4.7.2: **66/66 suites PASS** (`tools/run_tests.py`), including `test_store.gd` after the two fixes above. Leak-at-exit warnings remain in several suites (`test_phase3a_assets` also leaks physics RIDs) and are reported separately by the runner, not as passes.

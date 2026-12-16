@@ -1,0 +1,121 @@
+extends Node
+## In-game store: ownership, currency, and purchase routing.
+##
+## Billing is behind a provider seam because Bazaar, Myket and Google Play
+## ship mutually exclusive native SDKs; the game must build and run before
+## any of them are wired in. LocalProvider simulates a successful charge so
+## the whole flow is testable headless. A real provider overrides `purchase()`
+## and calls `deliver()` once the storefront confirms payment.
+
+signal purchase_started(item_id: String)
+signal purchase_succeeded(item_id: String)
+signal purchase_failed(item_id: String, reason: String)
+signal balance_changed(gems: int)
+
+const StoreCatalogScript := preload("res://scripts/store/store_catalog.gd")
+
+## Where owned item ids and gems live inside the save file.
+const META_OWNED := "owned_items"
+const META_GEMS := "gems"
+const META_NO_ADS := "no_ads"
+
+var provider: Object = null
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if provider == null:
+		provider = load("res://scripts/store/local_provider.gd").new()
+
+# ---------------------------------------------------------------- balance
+
+func gems() -> int:
+	return int(SaveManager.get_meta_data(META_GEMS, 0))
+
+func add_gems(amount: int) -> int:
+	var next := maxi(gems() + amount, 0)
+	SaveManager.set_meta_data(META_GEMS, next)
+	balance_changed.emit(next)
+	return next
+
+func owns(item_id: String) -> bool:
+	var owned: Array = SaveManager.get_meta_data(META_OWNED, [])
+	return owned.has(item_id)
+
+func is_owned_item(item_id: String) -> bool:
+	var item := StoreCatalogScript.get_item(item_id)
+	return not item.is_empty() and item["kind"] == "nonconsumable" and owns(item_id)
+
+func has_removed_ads() -> bool:
+	return bool(SaveManager.get_meta_data(META_NO_ADS, false))
+
+## Characters unlocked by purchase (used by character select alongside wins).
+func purchased_characters() -> Array:
+	var out: Array = []
+	for item_id in SaveManager.get_meta_data(META_OWNED, []):
+		var item := StoreCatalogScript.get_item(str(item_id))
+		if item.is_empty():
+			continue
+		var grants: Dictionary = item.get("grants", {})
+		if grants.has("unlock_character"):
+			out.append(str(grants["unlock_character"]))
+	return out
+
+# ---------------------------------------------------------------- purchase
+
+## True when the item can be bought right now, with the reason otherwise.
+func can_purchase(item_id: String) -> Dictionary:
+	var item := StoreCatalogScript.get_item(item_id)
+	if item.is_empty():
+		return {"ok": false, "reason": "Unknown item."}
+	if item["kind"] == "nonconsumable" and owns(item_id):
+		return {"ok": false, "reason": "Already owned."}
+	return {"ok": true, "reason": ""}
+
+## Begin a purchase. Returns false when the request was rejected outright;
+## otherwise the outcome arrives via purchase_succeeded / purchase_failed.
+func purchase(item_id: String) -> bool:
+	var check := can_purchase(item_id)
+	if not check["ok"]:
+		purchase_failed.emit(item_id, str(check["reason"]))
+		return false
+	purchase_started.emit(item_id)
+	if provider == null or not provider.has_method("purchase"):
+		purchase_failed.emit(item_id, "No billing provider available.")
+		return false
+	provider.purchase(item_id, Callable(self, "_on_provider_result"))
+	return true
+
+## Provider callback: `ok` true means the charge cleared.
+func _on_provider_result(item_id: String, ok: bool, reason: String = "") -> void:
+	if not ok:
+		purchase_failed.emit(item_id, reason if reason != "" else "Purchase cancelled.")
+		return
+	deliver(item_id)
+
+## Apply an item's grants. Safe to call directly (support / restore flows).
+func deliver(item_id: String) -> void:
+	var item := StoreCatalogScript.get_item(item_id)
+	if item.is_empty():
+		purchase_failed.emit(item_id, "Unknown item.")
+		return
+	var grants: Dictionary = item.get("grants", {})
+
+	if grants.has("gems"):
+		add_gems(int(grants["gems"]))
+	if grants.has("no_ads"):
+		SaveManager.set_meta_data(META_NO_ADS, true)
+	if grants.has("unlock_character"):
+		# Same channel the win-based unlocks use, so character select sees it.
+		SaveManager.set_meta_data(META_OWNED, _owned_with(item_id))
+
+	# Consumables are repeatable; only non-consumables are recorded as owned.
+	if item["kind"] == "nonconsumable":
+		SaveManager.set_meta_data(META_OWNED, _owned_with(item_id))
+
+	purchase_succeeded.emit(item_id)
+
+func _owned_with(item_id: String) -> Array:
+	var owned: Array = SaveManager.get_meta_data(META_OWNED, []).duplicate()
+	if not owned.has(item_id):
+		owned.append(item_id)
+	return owned
