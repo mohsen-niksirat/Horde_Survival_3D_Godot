@@ -80,7 +80,17 @@ func _build() -> void:
 			card.add_theme_color_override("font_color", data.color)
 			card.pressed.connect(_on_pick.bind(data))
 		else:
-			card.text = "%s\n\nLOCKED\nWin %d run(s) to unlock\n(you have %d)" % [data.display_name, need, wins]
+			var store_unlock: Dictionary = {}
+			if StoreManager != null:
+				store_unlock = StoreManager.store_unlock_for(id)
+			var remaining: int = maxi(need - wins, 0)
+			if not store_unlock.is_empty():
+				var gem_str: String = (" (%d gems)" % store_unlock["price"]) if store_unlock["currency"] == "gems" else ""
+				card.text = "%s\n\nLOCKED\nWin %d more (%d total) to unlock\n— or buy in Store%s —" % [
+					data.display_name, remaining, need, gem_str]
+			else:
+				card.text = "%s\n\nLOCKED\nWin %d more (%d total) to unlock" % [
+					data.display_name, remaining, need]
 			card.add_theme_color_override("font_color", Color(0.55, 0.58, 0.65))
 			card.disabled = true
 		card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

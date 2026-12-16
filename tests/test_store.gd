@@ -88,6 +88,13 @@ func _initialize() -> void:
 	_check(store.purchase("unlock_rogue"), "rogue unlock purchase starts")
 	_check(store.purchased_characters().has("rogue"), "rogue unlock is exposed to character select")
 
+	# --- store_unlock_for points at the cheapest unlock item ----------
+	var rogue_unlock: Dictionary = store.store_unlock_for("rogue")
+	_check(not rogue_unlock.is_empty(), "rogue has a store unlock")
+	_check(rogue_unlock.get("id", "") == "unlock_rogue", "cheapest rogue unlock is unlock_rogue (got %s)" % rogue_unlock.get("id", ""))
+	_check(store.store_unlock_for("mage").is_empty(), "mage has no store unlock (free starter)")
+	_check(store.store_unlock_for("cleric").is_empty(), "cleric has no store unlock (win-gated)")
+
 	_finish()
 
 func _check(cond: bool, label: String) -> void:

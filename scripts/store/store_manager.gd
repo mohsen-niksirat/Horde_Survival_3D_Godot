@@ -70,6 +70,17 @@ func purchased_characters() -> Array:
 			out.append(str(grants["unlock_character"]))
 	return out
 
+## Cheapest store item that unlocks this character, as {id, price, currency}.
+## Empty when the character has no store unlock (win-gated only).
+func store_unlock_for(character_id: String) -> Dictionary:
+	var best: Dictionary = {}
+	for item in StoreCatalogScript.ITEMS:
+		if str(item.get("grants", {}).get("unlock_character", "")) != character_id:
+			continue
+		if best.is_empty() or int(item["price"]) < int(best["price"]):
+			best = {"id": item["id"], "price": int(item["price"]), "currency": str(item.get("currency", "tomans"))}
+	return best
+
 # ---------------------------------------------------------------- purchase
 
 ## True when the item can be bought right now, with the reason otherwise.
