@@ -61,3 +61,9 @@ CHAR_LOCKED,قفل
 ACH_UNLOCKED,باز شده %d / %d
 ACH_GOLD_REWARD,(+%d طلا)
 CAMPAIGN_PROGRESS,پیشرفت کمپین: %d / %d ماموریت (%d%%)
+MENU_STORE,فروشگاه
+SHOP_GEMS_BALANCE,جم: {gems}
+SHOP_GEMS_PRICE,{price} جم
+SHOP_OWNED,خریده‌شده
+SHOP_BOUGHT,خرید موفق: {name}
+SHOP_FAILED,خرید انجام نشد: {reason}

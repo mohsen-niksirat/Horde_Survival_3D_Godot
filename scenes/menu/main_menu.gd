@@ -4,6 +4,7 @@ extends Control
 @onready var play_button: Button = $Center/Layout/PlayButton
 @onready var characters_button: Button = $Center/Layout/CharactersButton
 @onready var weapons_button: Button = $Center/Layout/WeaponsButton
+@onready var store_button: Button = $Center/Layout/StoreButton
 @onready var achievements_button: Button = $Center/Layout/AchievementsButton
 @onready var settings_button: Button = $Center/Layout/SettingsButton
 @onready var upgrades_button: Button = $Center/Layout/UpgradesButton
@@ -29,6 +30,7 @@ func _ready() -> void:
 	play_button.pressed.connect(_on_play_pressed)
 	characters_button.pressed.connect(_on_characters_pressed)
 	weapons_button.pressed.connect(_on_weapons_pressed)
+	store_button.pressed.connect(_on_store_pressed)
 	achievements_button.pressed.connect(_on_achievements_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	upgrades_button.pressed.connect(_on_upgrades_pressed)
@@ -91,6 +93,7 @@ func _apply_locale() -> void:
 	play_button.text = _tr_safe("MENU_PLAY", "⚔️ PLAY")
 	characters_button.text = _tr_safe("MENU_CHARACTERS", "🧙 CHARACTERS")
 	weapons_button.text = _tr_safe("MENU_WEAPONS", "🗡️ WEAPONS")
+	store_button.text = _tr_safe("MENU_STORE", "🛒 STORE")
 	achievements_button.text = _tr_safe("MENU_ACHIEVEMENTS", "🏆 ACHIEVEMENTS")
 	settings_button.text = _tr_safe("MENU_SETTINGS", "⚙️ SETTINGS")
 	upgrades_button.text = _tr_safe("MENU_UPGRADES", "⭐ UPGRADES")
@@ -122,7 +125,7 @@ func _style_menu_buttons() -> void:
 
 	# Sleek dark slate glass theme for secondary buttons
 	var secondary_buttons: Array = [
-		characters_button, weapons_button, achievements_button,
+		characters_button, weapons_button, store_button, achievements_button,
 		settings_button, upgrades_button, how_to_play_button, quit_button
 	]
 	if campaign_button != null:
@@ -265,6 +268,10 @@ func _on_weapons_pressed() -> void:
 	AudioManager.play_game_sfx("ui_click")
 	$WeaponCodex.open()
 
+func _on_store_pressed() -> void:
+	AudioManager.play_game_sfx("ui_click")
+	$StorePanel.open()
+
 func _on_upgrades_pressed() -> void:
 	AudioManager.play_game_sfx("ui_click")
 	$MetaShop.open()
@@ -296,7 +303,7 @@ func _on_quit_pressed() -> void:
 ## return false when nothing is open so the caller can offer to quit.
 func handle_back_request() -> bool:
 	var panels := [
-		$CharacterSelect, $WeaponCodex, $MetaShop, $SettingsMenu,
+		$CharacterSelect, $WeaponCodex, $StorePanel, $MetaShop, $SettingsMenu,
 		get_node_or_null("AchievementPanel"), get_node_or_null("CampaignMenu"),
 	]
 	for panel in panels:

@@ -9,6 +9,8 @@ class_name StoreCatalog
 ## kind:
 ##   "consumable"    — repeatable; the grant applies every purchase
 ##   "nonconsumable" — one-time; ownership is recorded and re-purchase is refused
+## `currency` items are priced in gems instead of Toman and hide the billing
+## button in the storefront (they are an in-game sink, not a charge).
 const ITEMS := [
 	{
 		"id": "gems_small",
@@ -74,6 +76,15 @@ const ITEMS := [
 		"price": 75000,
 		"grants": {"gems": 500, "unlock_character": "paladin"},
 	},
+	{
+		"id": "gem_reroll",
+		"name": "Reroll Token",
+		"description": "Spend 100 gems to reroll the upgrade choices once.",
+		"kind": "consumable",
+		"currency": "gems",
+		"price": 100,
+		"grants": {"reroll_tokens": 1},
+	},
 ]
 
 ## Look up an item definition, or an empty dictionary when the id is unknown.
@@ -85,6 +96,10 @@ static func get_item(item_id: String) -> Dictionary:
 
 static func has_item(item_id: String) -> bool:
 	return not get_item(item_id).is_empty()
+
+## True for items paid with gems instead of real money.
+static func is_currency_item(item_id: String) -> bool:
+	return str(get_item(item_id).get("currency", "")) == "gems"
 
 ## Items grouped for the storefront's tab layout.
 static func by_kind(kind: String) -> Array:

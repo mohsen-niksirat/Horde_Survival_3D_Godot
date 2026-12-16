@@ -38,7 +38,8 @@ func _restore_selected_character() -> void:
 		var saved: String = str(SaveManager.get_meta_data("selected_character"))
 		var wins: int = int(SaveManager.get_meta_data("victories", 0))
 		var need: int = CharacterData.unlock_requirement(saved)
-		if CharacterData.UNLOCK_WINS.has(saved) and wins >= need:
+		var bought := StoreManager != null and StoreManager.purchased_characters().has(saved)
+		if (CharacterData.UNLOCK_WINS.has(saved) and wins >= need) or bought:
 			selected_character_id = saved
 
 func change_state(new_state: int) -> void:

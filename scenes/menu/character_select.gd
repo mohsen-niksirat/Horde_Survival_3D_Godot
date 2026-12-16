@@ -53,6 +53,9 @@ func open() -> void:
 	AudioManager.play_game_sfx("ui_click")
 
 func _is_unlocked(id: String) -> bool:
+	# Bought unlocks count the same as win-based ones.
+	if StoreManager != null and StoreManager.purchased_characters().has(id):
+		return true
 	var wins: int = SaveManager.get_meta_data("victories", 0)
 	return wins >= int(UNLOCK_WINS.get(id, 0))
 

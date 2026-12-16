@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://menu0000000001"]
+[gd_scene load_steps=10 format=3 uid="uid://menu0000000001"]
 
 [ext_resource type="Script" path="res://scenes/menu/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/menu/SettingsMenu.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/WeaponCodex.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/menu/AchievementPanel.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/menu/CampaignMenu.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/menu/StorePanel.tscn" id="9"]
 
 [node name="MainMenu" type="Control"]
 layout_mode=3
@@ -83,6 +84,12 @@ custom_minimum_size=Vector2(360, 42)
 layout_mode=2
 theme_override_font_sizes/font_size=18
 text="🗡️ WEAPONS"
+
+[node name="StoreButton" type="Button" parent="Center/Layout"]
+custom_minimum_size=Vector2(360, 42)
+layout_mode=2
+theme_override_font_sizes/font_size=18
+text="🛒 STORE"
 
 [node name="AchievementsButton" type="Button" parent="Center/Layout"]
 custom_minimum_size=Vector2(360, 42)
@@ -163,3 +170,5 @@ vertical_alignment=1
 [node name="AchievementPanel" parent="." instance=ExtResource("7")]
 
 [node name="CampaignMenu" parent="." instance=ExtResource("8")]
+
+[node name="StorePanel" parent="." instance=ExtResource("9")]

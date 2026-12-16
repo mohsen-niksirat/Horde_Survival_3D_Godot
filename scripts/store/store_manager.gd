@@ -18,6 +18,7 @@ const StoreCatalogScript := preload("res://scripts/store/store_catalog.gd")
 const META_OWNED := "owned_items"
 const META_GEMS := "gems"
 const META_NO_ADS := "no_ads"
+const META_REROLL := "reroll_tokens"
 
 var provider: Object = null
 
@@ -37,6 +38,9 @@ func add_gems(amount: int) -> int:
 	balance_changed.emit(next)
 	return next
 
+func reroll_tokens() -> int:
+	return int(SaveManager.get_meta_data(META_REROLL, 0))
+
 func owns(item_id: String) -> bool:
 	var owned: Array = SaveManager.get_meta_data(META_OWNED, [])
 	return owned.has(item_id)
@@ -47,6 +51,12 @@ func is_owned_item(item_id: String) -> bool:
 
 func has_removed_ads() -> bool:
 	return bool(SaveManager.get_meta_data(META_NO_ADS, false))
+
+## True when the player has enough gems to buy a gem-priced item right now.
+func can_afford_gems(item_id: String) -> bool:
+	if not StoreCatalogScript.is_currency_item(item_id):
+		return false
+	return gems() >= int(StoreCatalogScript.get_item(item_id).get("price", 0))
 
 ## Characters unlocked by purchase (used by character select alongside wins).
 func purchased_characters() -> Array:
@@ -69,6 +79,8 @@ func can_purchase(item_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Unknown item."}
 	if item["kind"] == "nonconsumable" and owns(item_id):
 		return {"ok": false, "reason": "Already owned."}
+	if StoreCatalogScript.is_currency_item(item_id) and not can_afford_gems(item_id):
+		return {"ok": false, "reason": "Not enough gems."}
 	return {"ok": true, "reason": ""}
 
 ## Begin a purchase. Returns false when the request was rejected outright;
@@ -78,6 +90,10 @@ func purchase(item_id: String) -> bool:
 	if not check["ok"]:
 		purchase_failed.emit(item_id, str(check["reason"]))
 		return false
+	# Gem-priced items never hit the billing provider; they are an in-game
+	# currency sink resolved immediately.
+	if StoreCatalogScript.is_currency_item(item_id):
+		return buy_with_gems(item_id)
 	purchase_started.emit(item_id)
 	if provider == null or not provider.has_method("purchase"):
 		purchase_failed.emit(item_id, "No billing provider available.")
@@ -91,6 +107,20 @@ func _on_provider_result(item_id: String, ok: bool, reason: String = "") -> void
 		purchase_failed.emit(item_id, reason if reason != "" else "Purchase cancelled.")
 		return
 	deliver(item_id)
+
+## Buy an item paid with gems directly. Deducts the price then delivers.
+func buy_with_gems(item_id: String) -> bool:
+	var check := can_purchase(item_id)
+	if not check["ok"]:
+		purchase_failed.emit(item_id, str(check["reason"]))
+		return false
+	var price := int(StoreCatalogScript.get_item(item_id).get("price", 0))
+	if price > gems():
+		purchase_failed.emit(item_id, "Not enough gems.")
+		return false
+	add_gems(-price)
+	deliver(item_id)
+	return true
 
 ## Apply an item's grants. Safe to call directly (support / restore flows).
 func deliver(item_id: String) -> void:
@@ -107,6 +137,8 @@ func deliver(item_id: String) -> void:
 	if grants.has("unlock_character"):
 		# Same channel the win-based unlocks use, so character select sees it.
 		SaveManager.set_meta_data(META_OWNED, _owned_with(item_id))
+	if grants.has("reroll_tokens"):
+		SaveManager.set_meta_data(META_REROLL, reroll_tokens() + int(grants["reroll_tokens"]))
 
 	# Consumables are repeatable; only non-consumables are recorded as owned.
 	if item["kind"] == "nonconsumable":

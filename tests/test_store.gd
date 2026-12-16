@@ -64,6 +64,30 @@ func _initialize() -> void:
 	# --- unknown item ----------------------------------------------------
 	_check(not store.purchase("nope"), "unknown item is rejected")
 
+	# --- gem-priced item: spends the balance, grants the token ----------
+	save.data = save._default_data()
+	store.add_gems(250)
+	_check(catalog.is_currency_item("gem_reroll"), "reroll is a gem-priced item")
+	_check(store.can_afford_gems("gem_reroll"), "250 gems afford the 100-gem reroll")
+	_check(store.reroll_tokens() == 0, "starts with no reroll tokens")
+	_check(store.purchase("gem_reroll"), "gem purchase succeeds without a provider")
+	_check(store.gems() == 150, "100 gems deducted (got %d)" % store.gems())
+	_check(store.reroll_tokens() == 1, "one reroll token granted")
+
+	# --- gem-priced item: unaffordable is refused, nothing deducted ----
+	store.add_gems(-100)
+	var gems_low: int = store.gems()
+	_check(not store.can_afford_gems("gem_reroll"), "50 gems cannot afford the reroll")
+	_check(not store.purchase("gem_reroll"), "unaffordable gem purchase is refused")
+	_check(store.gems() == gems_low, "refused gem purchase deducts nothing")
+	_check(store.reroll_tokens() == 1, "refused gem purchase grants no token")
+
+	# --- purchased character unlock is visible to the menu -------------
+	save.data = save._default_data()
+	provider.succeed = true
+	_check(store.purchase("unlock_rogue"), "rogue unlock purchase starts")
+	_check(store.purchased_characters().has("rogue"), "rogue unlock is exposed to character select")
+
 	_finish()
 
 func _check(cond: bool, label: String) -> void:
