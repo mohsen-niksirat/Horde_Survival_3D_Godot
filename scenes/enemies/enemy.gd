@@ -5,6 +5,7 @@ extends CharacterBody3D
 signal died(enemy: Node)
 
 const EnemyVisuals := preload("res://scenes/enemies/enemy_visuals.gd")
+const HitStop := preload("res://scripts/combat/hit_stop.gd")
 
 const GRAVITY := 25.0
 
@@ -55,12 +56,9 @@ func _on_damaged(event: DamageEvent) -> void:
 	if event.status_effect != "":
 		status.apply(event.status_effect, event.status_duration)
 	_hit_flash()
-	# R3: micro hit-stop on elite/boss crits only (rate-limited)
-	if event.is_crit and elite != null and Engine.time_scale >= 1.0:
-		if SaveManager == null or not SaveManager.get_setting("reduced_vfx", false):
-			Engine.time_scale = 0.7
-			get_tree().create_timer(0.04, true, false, true).timeout.connect(func():
-				Engine.time_scale = 1.0)
+	# R3: micro hit-stop on elite/boss crits only (rate-limited, shared helper)
+	if event.is_crit and elite != null:
+		HitStop.punch(get_tree(), 0.04, 0.7)
 
 func _hit_flash() -> void:
 	# Flash all archetype part materials white briefly. Rate-limited because

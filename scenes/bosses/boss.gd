@@ -7,6 +7,8 @@ extends CharacterBody3D
 
 signal boss_died()
 
+const HitStop := preload("res://scripts/combat/hit_stop.gd")
+
 enum BossPhase { ONE, TWO, ENRAGE }
 
 const GRAVITY := 25.0
@@ -288,6 +290,7 @@ func _on_died() -> void:
 		RunManager.on_boss_killed()
 	# V15B victory moment: gold flash + camera punch at the kill
 	EventBus.boss_phase_changed.emit("VICTORY", Color(1.0, 0.9, 0.35, 0.55))
+	HitStop.punch(get_tree(), 0.09, 0.55)
 	var cam := get_viewport().get_camera_3d()
 	var rig := cam.get_parent().get_parent() if cam != null else null
 	if rig != null and rig.has_method("add_shake"):
