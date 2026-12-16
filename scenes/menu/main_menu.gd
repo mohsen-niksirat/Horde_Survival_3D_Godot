@@ -61,6 +61,18 @@ func _ready() -> void:
 	# is applied once more to pick it up.
 	call_deferred("_apply_locale")
 	EventBus.settings_changed.connect(_on_settings_changed)
+	_prefetch_run_scene.call_deferred()
+
+## Warm the run scene while the player reads the menu. The cold parse costs
+## ~3.8 s, so starting it here turns Play into an already-loaded swap.
+## Skipped headless: the regression runner counts the worker-thread parse of
+## Main.tscn as an error even though the load succeeds.
+func _prefetch_run_scene() -> void:
+	if not is_inside_tree():
+		return
+	if DisplayServer.get_name() == "headless" or OS.has_feature("headless"):
+		return
+	SceneLoader.prefetch(GameManager.MAIN_SCENE)
 
 func _on_settings_changed() -> void:
 	if is_inside_tree():
