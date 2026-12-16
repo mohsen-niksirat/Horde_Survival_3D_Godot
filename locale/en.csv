@@ -67,3 +67,4 @@ SHOP_GEMS_PRICE,{price} gems
 SHOP_OWNED,OWNED
 SHOP_BOUGHT,Purchased: {name}
 SHOP_FAILED,Could not buy: {reason}
+META_RECORDS,Best: {best} · Wave {wave} · Combo {combo} · Lv {level} · Kills {kills}

@@ -67,3 +67,4 @@ SHOP_GEMS_PRICE,{price} جم
 SHOP_OWNED,خریده‌شده
 SHOP_BOUGHT,خرید موفق: {name}
 SHOP_FAILED,خرید انجام نشد: {reason}
+META_RECORDS,بهترین: {best} · موج {wave} · کمبو {combo} · سطح {level} · کشته {kills}

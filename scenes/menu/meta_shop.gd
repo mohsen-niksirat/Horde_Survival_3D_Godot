@@ -12,6 +12,9 @@ const STATS := [
 	{"id": "meta_armor", "name": "Bulwark", "stat": "armor", "flat": 1.0, "effect": "Take less damage from contact hits (+1 armor per level)."},
 	{"id": "meta_crit", "name": "Precision", "stat": "crit_chance", "pct": 0.02, "effect": "Higher critical hit chance."},
 	{"id": "meta_slots", "name": "Arsenal", "stat": "weapon_slots", "pct": 1.0, "effect": "+1 weapon slot per level (start 3, max 5)."},
+	{"id": "meta_crit_damage", "name": "Execution", "stat": "crit_mult", "pct": 0.03, "effect": "Critical hits deal more damage (+3% crit damage per level)."},
+	{"id": "meta_pickup", "name": "Magnet", "stat": "pickup_radius", "pct": 0.05, "effect": "Gems and drops fly to you from farther away."},
+	{"id": "meta_xp", "name": "Scholar", "stat": "xp_gain", "pct": 0.04, "effect": "Gain more XP from every kill: level up sooner."},
 ]
 const MAX_LEVEL := 20
 
@@ -19,10 +22,14 @@ const MAX_LEVEL := 20
 @onready var rows: VBoxContainer = $Center/Panel/Layout/Rows
 @onready var close_button: Button = $Center/Panel/Layout/Close
 
+## Best-run summary shown above the upgrade list (one line per record).
+var _records_label: Label
+
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	close_button.pressed.connect(func(): visible = false)
+	_build_records_label()
 	_build_rows()
 	EventBus.game_state_changed.connect(func(_n, _o): _refresh())
 
@@ -32,6 +39,32 @@ func open() -> void:
 
 func _level(id: String) -> int:
 	return int(SaveManager.get_meta_data("meta_upgrades", {}).get(id, 0))
+
+## One compact line of personal records, inserted right under the gold label.
+func _build_records_label() -> void:
+	if _records_label != null:
+		return
+	_records_label = Label.new()
+	_records_label.name = "Records"
+	_records_label.add_theme_font_size_override("font_size", 13)
+	_records_label.add_theme_color_override("font_color", Color(0.7, 0.85, 0.78))
+	_records_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_records_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var layout: Node = gold_label.get_parent()
+	layout.add_child(_records_label)
+	layout.move_child(_records_label, gold_label.get_index() + 1)
+
+func _refresh_records() -> void:
+	if _records_label == null:
+		return
+	var best_time: float = SaveManager.get_meta_data("best_time", 0.0)
+	var minutes := int(best_time) / 60
+	var seconds := int(best_time) % 60
+	_records_label.text = tr("META_RECORDS").replace("{best}", "%02d:%02d" % [minutes, seconds]).replace(
+		"{wave}", str(SaveManager.get_meta_data("best_wave", 0))).replace(
+		"{combo}", str(SaveManager.get_meta_data("best_combo", 0))).replace(
+		"{level}", str(SaveManager.get_meta_data("best_level", 0))).replace(
+		"{kills}", str(SaveManager.get_meta_data("total_kills", 0)))
 
 func _cost(level: int) -> int:
 	return 50 + level * 75
@@ -89,6 +122,7 @@ func _on_info(s: Dictionary) -> void:
 
 func _refresh() -> void:
 	gold_label.text = "Gold: %d" % SaveManager.get_meta_data("gold", 0)
+	_refresh_records()
 	for s in STATS:
 		var row: HBoxContainer = rows.get_node(s["id"])
 		var lvl: int = _level(s["id"])

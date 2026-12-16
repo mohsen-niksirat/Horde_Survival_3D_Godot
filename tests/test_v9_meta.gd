@@ -27,6 +27,33 @@ func _initialize() -> void:
 	shop.apply_to(stats)
 	_check(absf(stats.get_stat("max_hp") - (hp0 * 1.05)) < 0.01, "meta upgrade +5%% max_hp (%.1f)" % stats.get_stat("max_hp"))
 
+	# --- New meta upgrades: crit damage, pickup radius, XP gain ---
+	var has_ids := {}
+	for s in shop.STATS:
+		has_ids[s["id"]] = true
+	_check(has_ids.has("meta_crit_damage"), "Execution upgrade exists")
+	_check(has_ids.has("meta_pickup"), "Magnet upgrade exists")
+	_check(has_ids.has("meta_xp"), "Scholar upgrade exists")
+	save.set_meta_data("gold", 10000)
+	save.set_meta_data("meta_upgrades", {"meta_hp": 1, "meta_crit_damage": 2, "meta_pickup": 3, "meta_xp": 1})
+	var stats2 := StatBlock.new({})
+	shop.apply_to(stats2)
+	_check(absf(stats2.get_stat("crit_mult") - 2.12) < 0.001, "crit_mult +6%% from Execution (%.2f)" % stats2.get_stat("crit_mult"))
+	_check(absf(stats2.get_stat("pickup_radius") - 3.45) < 0.01, "pickup_radius +15%% from Magnet (%.2f)" % stats2.get_stat("pickup_radius"))
+	_check(absf(stats2.get_stat("xp_gain") - 1.04) < 0.001, "xp_gain +4%% from Scholar (%.2f)" % stats2.get_stat("xp_gain"))
+
+	# --- Records summary label present and reflects saved records ---
+	save.set_meta_data("best_time", 1234.0)
+	save.set_meta_data("best_wave", 7)
+	save.set_meta_data("best_combo", 42)
+	save.set_meta_data("best_level", 9)
+	shop._refresh_records()
+	var recs: Label = shop.get_node_or_null("Center/Panel/Layout/Records")
+	_check(recs != null, "records summary label exists")
+	if recs != null:
+		_check(recs.text.contains("20:34"), "records line shows best time (got: %s)" % recs.text)
+		_check(recs.text.contains("42"), "records line shows combo (got: %s)" % recs.text)
+
 	# --- Save round-trip ---
 	save.save_game()
 	var save2: Node = root.get_node("SaveManager")
