@@ -9,9 +9,9 @@
 **قبل از هر چیز: یک build تمیز و قابل انتشار داشته باشیم.**
 
 - [x] بررسی و رفع نشت حافظه در PoolManager و تست‌ها (ObjectDB/RID) — ۲۰۲۶-۱۲-۱۷: teardown مشترک تست‌ها (`tests/_teardown.gd`)، `AudioManager.shutdown()`، و مسیر لود همگام `SceneLoader` در headless
-- [ ] Android release APK: keystore، signing در CI، آپلود artifact permanent
-- [ ] اجرای headless suite → ۶۶/۶۶ سبز
-- [ ] Build وب بدون خطا
+- [ ] Android release APK: keystore، signing در CI، آپلود artifact permanent — ۲۰۲۶-۱۲-۱۷: keystore ساخته شد (`~/.android/hordesurvival-release`)، ورک‌فلو امضای ریلیز و آپلود به ریلیز آماده است؛ افزودن ۳ secret (`ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS`) و اجرای دستی Build Android APK با `tag=v2.1.0` باقی است
+- [x] اجرای headless suite → ۶۸/۶۸ سبز، صفر هشدار `cleanup_warnings` (۲۰۲۶-۱۲-۱۷)
+- [x] Build وب بدون خطا — `Deploy Web Build` روی main سبز است
 
 **خروجی:** APK ریلیز + وب سبز
 
