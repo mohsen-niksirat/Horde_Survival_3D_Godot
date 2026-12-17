@@ -82,6 +82,14 @@ const DYN_SETTLE_GRACE := 2.5
 ## V30A: stress/Auto FPS checks at 5 Hz instead of every rendered frame.
 const STRESS_SAMPLE_INTERVAL := 0.2
 
+## V32A: phones/tablets render GLES3 without a reliable panel-refresh cap
+## (a 60 Hz device still reported 110-120 fps) — double the GPU work and a
+## hot phone for no visible gain. Cap the frame rate ourselves on touch.
+const MOBILE_MAX_FPS := 60
+## V32A: touch ULTRA enemy ceiling — 220 x 0.65 = 143 enemies at full AI was
+## the bulk of the Ultra-on-phone 30 fps / overheating report.
+const TOUCH_ULTRA_ENEMY_CAP_MAX := 110
+
 var quality: int = Quality.VERY_LOW
 var auto_mode: bool = false
 var stress_mode: bool = false
@@ -156,6 +164,7 @@ func _ready() -> void:
 	_web = OS.get_name() == "Web"
 	_mobile = OS.get_name() == "Android" or OS.get_name() == "iOS" or OS.has_feature("mobile")
 	_touch = DisplayServer.is_touchscreen_available() or _mobile
+	_apply_frame_cap()
 	_reduced_vfx = bool(SaveManager.get_setting("reduced_vfx", false))
 	# Headless test runs have no real swap chain; leave the scale alone there.
 	dynamic_resolution = DisplayServer.get_name() != "headless"
@@ -197,6 +206,11 @@ func _apply_render_settings_deferred() -> void:
 func is_mobile_platform() -> bool:
 	return OS.get_name() == "Android" or OS.get_name() == "iOS" or OS.has_feature("mobile")
 
+## V32A: enforce the mobile frame cap (vsync alone is ignored on some phones).
+func _apply_frame_cap() -> void:
+	if _touch:
+		Engine.max_fps = MOBILE_MAX_FPS
+
 func _migrate_legacy_quality(old_q: int) -> int:
 	# Legacy: 0=LOW 1=MED 2=HIGH 3=Auto → new 1=LOW 2=MED 3=HIGH 5=Auto
 	match old_q:
@@ -232,6 +246,10 @@ func _apply_render_settings() -> void:
 	# Mobile MEDIUM used to keep real-time shadows on because only "web" was
 	# excluded — that is the single most expensive toggle on weak phone GPUs.
 	var enable_shadows := quality >= Quality.HIGH or (quality == Quality.MEDIUM and not _is_web() and not _is_touch())
+	if _is_touch() and not _is_web():
+		# V32A: shadows are the heaviest toggle on a phone GPU — ULTRA-only
+		# extra there (HIGH used to switch them on and tank frames).
+		enable_shadows = quality >= Quality.ULTRA
 	for sun in _get_suns(true):
 		if sun is DirectionalLight3D:
 			sun.shadow_enabled = enable_shadows
@@ -246,7 +264,7 @@ func _apply_render_settings() -> void:
 	var vp := get_viewport()
 	if vp == null:
 		return
-	var msaa := RenderingServer.VIEWPORT_MSAA_2X if (quality >= Quality.HIGH and not _is_web()) else RenderingServer.VIEWPORT_MSAA_DISABLED
+	var msaa := RenderingServer.VIEWPORT_MSAA_2X if (quality >= Quality.HIGH and not _is_web() and not _is_touch()) else RenderingServer.VIEWPORT_MSAA_DISABLED
 	RenderingServer.viewport_set_msaa_3d(vp.get_viewport_rid(), msaa)
 	# Reset the adaptive ladder to the tier ceiling and give shaders a moment
 	# to settle before the first downscale decision.
@@ -366,7 +384,8 @@ func _render_scale() -> float:
 			Quality.VERY_LOW: return 0.6
 			Quality.LOW: return 0.7
 			Quality.MEDIUM: return 0.8
-			_: return 1.0
+			Quality.HIGH: return 0.85
+			_: return 0.9
 	match quality:
 		Quality.VERY_LOW: return 0.75
 		Quality.LOW: return 0.85
@@ -560,9 +579,14 @@ func set_auto_mode(enabled: bool, save: bool = true) -> void:
 			SaveManager.set_setting("quality", quality)
 		SaveManager.set_setting("quality_schema", QUALITY_SCHEMA)
 
-## Whether pooled VFX may show real light sources. Web + Mobile: ULTRA only —
-## OmniLight3D shadow updates are the #1 hitch source on weak GPUs.
+## Whether pooled VFX may show real light sources. Desktop: HIGH+; Web:
+## ULTRA only; Touch (native mobile): never — OmniLight3D shadow updates are
+## the #1 hitch source on weak GPUs.
 func prefer_dynamic_lights() -> bool:
+	if _is_touch() and not _is_web():
+		# V32A: off on every phone tier, ULTRA included — real lights were part
+		# of Ultra's phone heat/30 fps problem, not a visual necessity.
+		return false
 	if _is_web() or _is_touch():
 		return quality >= Quality.ULTRA
 	return quality >= Quality.HIGH
@@ -574,6 +598,8 @@ func enemy_cap() -> int:
 		cap = maxi(20, int(cap * scale))
 	if _is_touch() and quality > Quality.VERY_LOW and not _is_web():
 		cap = maxi(25, int(cap * TOUCH_ENEMY_CAP_SCALE))
+		if quality >= Quality.ULTRA:
+			cap = mini(cap, TOUCH_ULTRA_ENEMY_CAP_MAX)
 	return cap
 
 ## Cap used by spawners — shrinks under horde stress so the sim stays alive.
@@ -645,12 +671,12 @@ func should_skip_damage_number(is_crit: bool, amount: float) -> bool:
 
 ## True when far enemies should skip full physics this tick (horde LOD).
 func should_throttle_enemy_ai() -> bool:
-	# Medium on Web is still a constrained GPU/CPU budget; throttle distant
-	# enemies there as well to prevent late-run frame collapse.
-	if stress_mode or quality <= Quality.MEDIUM:
+	# V32A: phone and browser budgets always keep the far-enemy LOD on every
+	# tier. Full-speed AI + move_and_slide for the whole ULTRA horde on touch
+	# was a big part of the Ultra-on-phone 30 fps / heat report.
+	if _is_touch() or _is_web():
 		return true
-	# HIGH on web/touch is still a browser/phone budget — keep far-enemy LOD.
-	return quality == Quality.HIGH and (_is_web() or _is_touch())
+	return stress_mode or quality <= Quality.MEDIUM
 
 func report_system_time(name: String, elapsed_usec: int) -> void:
 	if not telemetry_enabled:

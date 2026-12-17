@@ -6,7 +6,32 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [v2.1.1] - 2026-12-17
+
+### Fixed
+- **Stand-still dash went backward (phone report)**: the HUD Dash button's
+  idle fallback used `(-sin(rotation.y), -cos(rotation.y))`, the exact opposite
+  of the hero heading (`rotation.y = atan2(dir.x, dir.z)` → `(+sin, +cos)`).
+  `Player.get_facing_dir()` now supplies the heading, so an idle dash goes
+  forward.
+- **No enemies visible at LOW/MEDIUM (phone report)**: the far-enemy LOD
+  throttle branch (> 22 m) skipped `move_and_slide()`, so `is_on_floor()`
+  never became true, gravity kept accumulating in `velocity.y` and
+  `global_position += velocity * delta` sank the whole far horde through the
+  floor. The throttled drift now zeroes vertical velocity and moves X/Z only;
+  `stationary` archetypes no longer drift toward the player.
+- **FPS read 110–120 on a 60 Hz phone (phone report)**: the GLES3 swap chain
+  did not respect the panel refresh. `PerformanceManager._apply_frame_cap()`
+  caps touch devices at `MOBILE_MAX_FPS = 60` (`Engine.max_fps`), and
+  `project.godot` sets `window/vsync/vsync_mode=1` explicitly.
+
 ### Changed
+- **ULTRA no longer overheats phones (phone report)**: on touch devices
+  `prefer_dynamic_lights()` is off on every tier (was ULTRA-only),
+  `should_throttle_enemy_ai()` keeps the far-enemy LOD at every tier, MSAA is
+  desktop/web-only, shadows on touch become ULTRA-only (HIGH is off), touch
+  render scale is 0.85 (HIGH) / 0.9 (ULTRA) instead of 1.0, and the touch
+  ULTRA enemy cap is clamped to 110 (was 143).
 - **Android CI release signing**: `build-android.yml` builds a release-signed
   APK (`HordeSurvival3D-release.apk`) when the repository secrets
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and

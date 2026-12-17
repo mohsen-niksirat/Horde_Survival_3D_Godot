@@ -100,6 +100,11 @@ func _physics_process(delta: float) -> void:
 	var speed: float = movement.get_current_speed()
 	hero.animate(delta, speed)
 
+## Flat world-space heading the hero faces (last move direction). rotation.y
+## is set with atan2(dir.x, dir.z), so "forward" is (+sin, +cos).
+func get_facing_dir() -> Vector3:
+	return Vector3(sin(rotation.y), 0.0, cos(rotation.y))
+
 ## Called by enemies on contact attacks.
 func take_contact_damage(amount: float, from_position: Vector3) -> void:
 	if health.invincible_timer > 0.0 or not health.is_alive():

@@ -8,6 +8,7 @@
 - معیار قبولی: خروج ۰، وجود نشان PASS و نبود خطای اسکریپت/موتور یا FAIL. تستی که فقط PASS چاپ کند ولی بعد خطای موتور بدهد پذیرفته نمی‌شود.
 - **۳۴ تست هشدار پاک‌سازی هنگام خروج دارند**، مانند `ObjectDB instances were leaked at exit` و/یا منابع استفاده‌شده هنگام خروج. ابزار آن‌ها را در `cleanup_warnings` جداگانه ثبت می‌کند. ادعای «بدون هشدار» یا «فاقد نشتی حافظه» نداریم؛ منشأ دقیق همهٔ این هشدارها حل نشده است.
 - **به‌روزرسانی ۲۰۲۶-۱۲-۱۷:** نشتی‌های خروج در سویت headless رفع شدند: `AudioManager.shutdown()`، مسیر لود همگام `SceneLoader` در headless، و teardown مشترک `tests/_teardown.gd` برای تست‌هایی که `Main.tscn`/منو می‌سازند. اجرای کامل روی Godot 4.7.2 (ویندوز headless): **۶۸/۶۸ تست PASS با صفر هشدار `cleanup_warnings`**. جزئیات در `docs/FIXES_THIS_SESSION.md` بخش «Exit-leak cleanup».
+- **به‌روزرسانی ۲۰۲۶-۱۲-۱۷ (v2.1.1):** باگ‌های گزارش‌شده در تست دستگاه واقعی Android رفع شدند: دَش بی‌حرکت به عقب (`Player.get_facing_dir()` در HUD)، دشمن‌های نامرئی در LOW/MEDIUM (فرورفتن در کف در شاخهٔ LOD `enemy.gd`)، سقف ۶۰ فریم روی لمس (`MOBILE_MAX_FPS`) و سبک‌سازی ULTRA موبایل. تست رگرسیون `tests/test_v32a_device_fixes.gd` (۱۹ بررسی PASS) اضافه شد؛ جزئیات در `docs/FIXES_THIS_SESSION.md` بخش «Device-test fixes v2.1.1».
 - گزارش‌ها و لاگ خام کنار پوشهٔ `repo/` در `verification/` بسته قرار دارند و جزو فایل‌های لازم برای کامیت نیستند.
 
 ## پوشش تست‌های افزوده

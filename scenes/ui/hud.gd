@@ -254,7 +254,10 @@ func _on_dash_pressed() -> void:
 	var basis: Basis = _player.camera_rig.get_move_basis()
 	var dir := basis * Vector3(input_vec.x, 0, input_vec.y)
 	if Vector2(dir.x, dir.z).length_squared() < 0.0001:
-		dir = Vector3(-sin(_player.rotation.y), 0.0, -cos(_player.rotation.y))
+		# Stand-still dash: use the hero's heading. rotation.y is atan2(x, z),
+		# so forward is (+sin, +cos) — the old (-sin, -cos) was exactly
+		# backwards and dashed the player to the rear when idle.
+		dir = _player.get_facing_dir()
 	_player.dash.try_dash(dir)
 
 func _trigger_ability(id: String) -> void:

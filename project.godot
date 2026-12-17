@@ -49,6 +49,9 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+; V32A: vsync explicitly on — the mobile frame cap in PerformanceManager
+; (MOBILE_MAX_FPS = 60) backs this up where a phone ignores swap interval.
+window/vsync/vsync_mode=1
 
 [input]
 

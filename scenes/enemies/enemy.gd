@@ -211,13 +211,23 @@ func _physics_process(delta: float) -> void:
 		# per-frame transform math.
 		if Engine.get_physics_frames() % 3 != stagger:
 			return
-		# Cheap face + drift, no move_and_slide
+		# V32A: never integrate gravity here. move_and_slide() does not run on
+		# throttled frames, so is_on_floor() stays false, GRAVITY keeps piling
+		# into velocity.y and the old `global_position += velocity * delta`
+		# added that runaway Y — the whole far horde sank through the floor
+		# (invisible enemies at LOW/MEDIUM, where throttling is on). Drift flat.
+		velocity.y = 0.0
 		if dist > 0.01:
 			var face_dir := to_player / dist
 			rotation.y = lerp_angle(rotation.y, atan2(face_dir.x, face_dir.z), 4.0 * delta)
-			velocity.x = face_dir.x * 2.0
-			velocity.z = face_dir.z * 2.0
-			global_position += velocity * delta
+			if data.movement_type != "stationary":
+				velocity.x = face_dir.x * 2.0
+				velocity.z = face_dir.z * 2.0
+				global_position.x += velocity.x * delta
+				global_position.z += velocity.z * delta
+			else:
+				velocity.x = 0.0
+				velocity.z = 0.0
 		if dist < 32.0 and _start > 0:
 			PerformanceManager.report_system_time("enemy_ai", Time.get_ticks_usec() - _start)
 		return
