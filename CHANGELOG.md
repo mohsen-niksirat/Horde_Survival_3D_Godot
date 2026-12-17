@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- **Web deploy CI red (Godot 4.7.2 Linux import crash)**: `Deploy Web Build`
+  failed at "Import assets (headless)" with `double free or corruption (!prev)`
+  (SIGABRT, exit 134) while reimporting `locale/fa.csv` — an intermittent
+  engine crash on the Linux runner (the same commit family passed before and
+  the Android import step passed). `deploy-web.yml` and `build-android.yml`
+  now retry the import up to 3 times from a clean `.godot` cache, and retry
+  the headless test run once. The tracked `locale/*.translation` binaries were
+  regenerated with Godot 4.7.2 (same messages, serialization from another
+  engine build).
+
 ## [v2.1.1] - 2026-12-17
 
 ### Fixed
