@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [v2.1.0] - 2026-12-17
+
 ### Added
 - **Android export preset** (`Android` in `export_presets.cfg`): ARM64,
   Compatibility renderer, landscape, immersive mode, no runtime permissions.

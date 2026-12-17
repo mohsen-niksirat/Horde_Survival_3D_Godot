@@ -17,7 +17,7 @@ The `Android` preset already lives in `export_presets.cfg`:
 |---|---|
 | Package name | `com.mohsenhorde.hordesurvival3d` |
 | Architectures | ARM64 (`arm64-v8a`) enabled; ARMv7 disabled — enable it for pre-2018 devices |
-| Version | `1.0.0` (code `1`) |
+| Version | `2.1.0` (code `2`) |
 | Orientation | Landscape (from `project.godot`) |
 | Renderer | Compatibility (GL) |
 | Screen | Immersive mode on |
@@ -32,16 +32,21 @@ The `Android` preset already lives in `export_presets.cfg`:
 
 ## Steps (CI build)
 
-`.github/workflows/build-android.yml` runs on every push to `main`:
+`.github/workflows/build-android.yml` runs on every push to `main` and on
+`v*` tag pushes:
 
 1. Installs Godot 4.7.2 + export templates + JDK 17
 2. Imports assets headless and refuses to build on import errors
 3. Runs the headless test suite (`tools/run_tests.py`)
 4. Exports a **debug-signed** APK to `build/android/HordeSurvival3D.apk`
 5. Uploads it as the `HordeSurvival3D-debug-apk` artifact (14-day retention)
+6. On a `v*` tag, also attaches the APK to the GitHub Release
+   (`HordeSurvival3D.apk`, permanent)
 
 Download it from the Actions run summary → Artifacts → unzip → install the APK
-on a device (Android may ask to allow "install from unknown sources").
+on a device (Android may ask to allow "install from unknown sources"). For a
+tagged release (`v2.1.0`, …) the same APK is attached to the GitHub Release
+page.
 
 ## Release APK (later)
 
@@ -54,7 +59,8 @@ A release build needs a keystore. The intended setup:
 4. Sign the CI secret in as `ANDROID_KEYSTORE_BASE64` + `ANDROID_KEYSTORE_PASSWORD`
    and decode it in the workflow before exporting.
 
-Until that exists, CI only produces debug APKs.
+Until that exists, CI only produces debug APKs — tagged releases (`v*`) attach that
+debug-signed APK to the GitHub Release for device QA.
 
 ## Mobile checklist (implemented)
 
