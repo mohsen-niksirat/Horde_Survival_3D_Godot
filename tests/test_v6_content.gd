@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V6 validation: 4 new archetypes behave (ghost phases, splitter splits,
 ## healer heals, mage volleys) and all 5 evolutions exist + resolve.
 
@@ -110,6 +111,7 @@ func _initialize() -> void:
 			missing.append(id)
 	_check(missing.is_empty(), "all evolutions resolve (missing: %s)" % str(missing))
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V6_CONTENT_PASS")
 	else:

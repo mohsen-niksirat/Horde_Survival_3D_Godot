@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V12 validation: weapon synergies apply once; lightning detonates
 ## burning enemies for +50%.
 
@@ -70,6 +71,7 @@ func _initialize() -> void:
 	var dealt_clean: float = clean_hp0 - clean.health.current_hp
 	_check(dealt_burning > dealt_clean * 1.3, "burn detonation boosts lightning (%.1f vs %.1f)" % [dealt_burning, dealt_clean])
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V12_DEPTH_PASS")
 	else:

@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 5 test: threat-budget waves spawn over time, caps hold, culling
 ## works, difficulty timeline produces correct compositions.
 
@@ -87,6 +88,7 @@ func _initialize() -> void:
 	_check(DifficultyManager.spawn_interval(0.0) == 2.0, "spawn interval starts 2s")
 	_check(DifficultyManager.spawn_interval(100.0) == 0.45, "spawn interval floors at 0.45s (V18)")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE5_TEST_PASS")
 	else:

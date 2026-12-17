@@ -48,6 +48,8 @@ func _initialize() -> void:
 	else:
 		print("OK arena spawn: ", spawn)
 	arena.queue_free()
+	await process_frame
+	root.get_node("AudioManager").shutdown()
 
 	if errors == 0:
 		print("PHASE1_SMOKE_PASS")

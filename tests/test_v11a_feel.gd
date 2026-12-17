@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V11A validation: look sensitivity persists and scales camera rotation;
 ## enemies fade/scale in on spawn (pop-in softened).
 
@@ -62,6 +63,7 @@ func _initialize() -> void:
 	_check(absf(save.get_setting("look_sensitivity", 0.0) - 2.0) < 0.01, "sensitivity persisted")
 	save.set_setting("look_sensitivity", 1.0)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V11A_FEEL_PASS")
 	else:

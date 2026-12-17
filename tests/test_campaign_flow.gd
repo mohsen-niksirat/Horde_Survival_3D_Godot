@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Validation test suite for campaign roadmap implementation:
 ## Missions, Acts, Map Palettes, Story Enemies, Side Objectives, and Finale.
 
@@ -101,7 +102,7 @@ func _initialize() -> void:
 	_check(rows.get_child_count() > 5, "campaign menu populated with progress banner, act headers, and cards (%d)" % rows.get_child_count())
 	camp_menu.queue_free()
 
-	main.queue_free()
+	await Teardown.release(self, main)
 
 	if failures == 0:
 		print("CAMPAIGN_FLOW_PASS")

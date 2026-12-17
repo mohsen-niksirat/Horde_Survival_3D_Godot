@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V2 validation: each archetype builds its distinct model, parts persist
 ## through pool recycling (per archetype), hit flash works, wings animate.
 
@@ -90,6 +91,7 @@ func _initialize() -> void:
 	var rb_visual: Node3D = rebuilt.get_node("Visual")
 	_check(rb_visual.get_meta("built_for").begins_with("swarm_bat|"), "bat model rebuilt on recycle")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V2_ENEMY_PASS")
 	else:

@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V4 validation: arena decoration layer builds (grass, trees, rocks, wall
 ## pillars) with shared materials, and arena helpers still work.
 
@@ -52,6 +53,7 @@ func _initialize() -> void:
 		await physics_frame
 	_check(em.enemy_count() == 1, "spawning unaffected by decor (%d)" % em.enemy_count())
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V4_ARENA_PASS")
 	else:

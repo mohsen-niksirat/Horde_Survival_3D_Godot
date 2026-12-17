@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Task A1 validation: player spawn is clear of the central beacon, lands
 ## on the ground, camera is attached and no immediate clipping.
 
@@ -37,6 +38,7 @@ func _initialize() -> void:
 	var arena: Node3D = main.get_node("World")
 	_check(arena.is_inside_bounds(player.global_position), "spawn inside arena bounds")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("TASK_A1_PASS")
 	else:

@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Playtest fixes: distinct multi-targets, gold from kills, meta HP start,
 ## vignette softened.
 
@@ -66,6 +67,7 @@ func _initialize() -> void:
 		dirs[m.global_position] = true
 	_check(missiles.size() >= 1, "multi-shot fired (%d)" % missiles.size())
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PLAYTEST_FIX_PASS")
 	else:

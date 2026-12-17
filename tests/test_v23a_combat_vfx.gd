@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V23A validation: projectile prop attachment and pooled impact/kill VFX.
 
 var failures := 0
@@ -50,6 +51,7 @@ func _initialize() -> void:
 
 	main.queue_free()
 	await process_frame
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V23A_COMBAT_VFX_PASS")
 	else:

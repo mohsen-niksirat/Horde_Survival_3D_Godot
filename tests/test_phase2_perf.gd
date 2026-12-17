@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 2 validation: spatial-hash radius queries match linear results,
 ## spawn budget caps per-frame admits, pool prewarm, MultiMesh decor,
 ## instance-unique flash materials, XP orb LOD.
@@ -85,6 +86,7 @@ func _initialize() -> void:
 	_check(orb != null and is_instance_valid(orb), "far XP orb valid after LOD ticks")
 	pool_manager.release(orb)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE2_PERF_PASS")
 	else:

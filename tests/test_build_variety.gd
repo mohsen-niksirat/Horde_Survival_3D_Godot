@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Build variety: new weapons offered in level-ups (max 5 slots) and tier
 ## descriptions list real stat gains instead of "Upgrade to level 3".
 
@@ -64,6 +65,7 @@ func _initialize() -> void:
 		ids[w.data.id] = true
 	_check(ids.size() == 5, "five distinct weapons held (%d)" % ids.size())
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("BUILD_VARIETY_PASS")
 	else:

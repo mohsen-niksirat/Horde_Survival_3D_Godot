@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Quality tiers + FPS HUD + horde stress validation.
 
 var failures := 0
@@ -67,6 +68,7 @@ func _initialize() -> void:
 		perf._auto_tick(0.5, 20)
 	_check(perf.quality < perf.Quality.ULTRA, "auto steps down under stress FPS (now %d)" % perf.quality)
 
+	await Teardown.release(self, main, [menu])
 	if failures == 0:
 		print("QUALITY_FPS_PASS")
 	else:

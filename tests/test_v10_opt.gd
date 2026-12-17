@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V10 validation: quality tiers valid, VERY_LOW disables shadows, HIGH/ULTRA enable.
 
 var failures := 0
@@ -38,6 +39,7 @@ func _initialize() -> void:
 	_check(content.contains("back button"), "Android guide documents the back button")
 	_check(content.contains("build-android.yml"), "Android guide documents the CI workflow")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V10_OPT_PASS")
 	else:

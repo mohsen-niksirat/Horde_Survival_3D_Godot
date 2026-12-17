@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Magnet soft pulse + fullscreen API smoke.
 
 var failures := 0
@@ -60,6 +61,7 @@ func _initialize() -> void:
 	if is_instance_valid(orb):
 		pool.release(orb)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("MAGNET_FS_PASS")
 	else:

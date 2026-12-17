@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V8 validation: three music layers build as looped streams, intensity
 ## cross-fades by game state, cached once.
 
@@ -53,6 +54,7 @@ func _initialize() -> void:
 	# --- V8 FIX: notes are not sub-bass (no muddy drone) ---
 	_check(music.CALM_NOTES.min() >= 110.0, "calm notes start at A2+ (no 55Hz drone)")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V8_AUDIO_PASS")
 	else:

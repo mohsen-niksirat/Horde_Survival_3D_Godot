@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## P2 slice: relic pickups pulse/spin for readability; hero robe tints
 ## per-character color; 3 characters visibly differ in-run.
 
@@ -48,7 +49,7 @@ func _initialize() -> void:
 	var robe2: MeshInstance3D = main2.get_node("World/Player/Mesh/Root/Robe")
 	var rc2: Color = robe2.get_surface_override_material(0).albedo_color
 	_check(absf(rc2.r - robe_color.r) > 0.1 or absf(rc2.g - robe_color.g) > 0.1, "rogue tint differs from paladin")
-	main2.queue_free()
+	await Teardown.release(self, main2)
 
 	if failures == 0:
 		print("P2_SLICE_PASS")

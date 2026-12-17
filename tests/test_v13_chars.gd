@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V13 validation: 3 character .tres load; selecting a character applies
 ## its starting weapon + stat modifiers at run start.
 
@@ -39,7 +40,7 @@ func _initialize() -> void:
 	var p2: CharacterBody3D = main2.get_node("World/Player")
 	_check(p2.weapon_controller.weapons[0].data.id == "divine_spear", "rogue starts with spear")
 	_check(absf(p2.health.max_hp - 80.0) < 0.01, "rogue -20 HP (max=%.0f)" % p2.health.max_hp)
-	main2.queue_free()
+	await Teardown.release(self, main2)
 
 	if failures == 0:
 		print("V13_CHARS_PASS")

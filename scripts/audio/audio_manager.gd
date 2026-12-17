@@ -483,6 +483,20 @@ func stop_music() -> void:
 	if _music_player != null:
 		_music_player.stop()
 
+## Full audio teardown: stop every player and drop the stream caches.
+## Tests call this before quit() so no playback or cached stream survives
+## to leak ObjectDB instances at exit.
+func shutdown() -> void:
+	stop_music()
+	if _music_player != null:
+		_music_player.stream = null
+	for p in _sfx_players:
+		p.stop()
+		p.stream = null
+	_tone_cache.clear()
+	_sfx_gate.clear()
+	prewarm_done = false
+
 func play_sfx(stream: AudioStream, volume_db_offset: float = 0.0, pitch: float = 1.0) -> void:
 	play_sfx_tiered(stream, SfxTier.IMPORTANT, volume_db_offset, pitch)
 

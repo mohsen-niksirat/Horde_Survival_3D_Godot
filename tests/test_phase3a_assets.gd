@@ -61,11 +61,14 @@ func _initialize() -> void:
 	var gm = root.get_node("GameManager")
 	gm.state = gm.State.PLAYING
 	main.get_node("WaveManager").stop()
-	# Drop pooled enemies built during Very Low boot
+	# Drop pooled enemies built during Very Low boot so the next spawn builds
+	# fresh. clear_all() queue_frees them; pump frames so the frees run.
 	em.clear_all()
 	var pool = root.get_node("PoolManager")
-	if pool._pools.has(em.ENEMY_SCENE):
-		pool._pools[em.ENEMY_SCENE]["free"].clear()
+	pool.clear_all()
+	for i in range(4):
+		await process_frame
+		await physics_frame
 	player.weapon_controller.weapons.clear()
 	perf.set_quality(perf.Quality.LOW, false)
 	var drone: EnemyData = load("res://data/enemies/basic_drone.tres")
@@ -111,6 +114,18 @@ func _initialize() -> void:
 	if arena != null:
 		var sp: Vector3 = arena.get_spawn_position(Vector3.ZERO)
 		_check(absf(sp.x) <= 60.0 and absf(sp.z) <= 60.0, "spawn clamped in arena")
+
+	# Teardown before exit: drop live enemies and pooled instances, then free
+	# the run and let audio playbacks release their references. Otherwise the
+	# last spawned pack and the pool leak ObjectDB instances and physics RIDs.
+	em.clear_all()
+	pool.clear_all()
+	main.queue_free()
+	# clear_all() queue_frees pooled instances; keep pumping frames until the
+	# deferred frees are processed, or they leak at exit.
+	for i in range(20):
+		await process_frame
+		await physics_frame
 
 	if failures == 0:
 		print("PHASE3A_ASSETS_PASS")

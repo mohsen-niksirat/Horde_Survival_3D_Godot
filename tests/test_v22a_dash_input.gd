@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V22A regression: dash must NOT auto-fire on movement alone.
 ## The old tick() polled try_dash(move_dir) every physics frame, so the dash
 ## triggered the instant the cooldown expired — no key press needed. This
@@ -51,6 +52,7 @@ func _initialize() -> void:
 	main.queue_free()
 	await process_frame
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V22A_DASH_INPUT_PASS")
 	else:

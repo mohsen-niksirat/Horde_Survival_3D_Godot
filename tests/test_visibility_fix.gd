@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Playtest fix validation: pooled enemies/orbs stay VISIBLE after recycle,
 ## and weapons prefer targets in front of the camera (viewable targets).
 
@@ -75,6 +76,7 @@ func _initialize() -> void:
 	var chosen: Node3D = TargetingSystem.nearest_visible(player.global_position, candidates, 30.0, cam)
 	_check(chosen != null and chosen.global_position.z < player.global_position.z, "in-front enemy preferred (z=%.1f)" % chosen.global_position.z)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("VISIBILITY_FIX_PASS")
 	else:

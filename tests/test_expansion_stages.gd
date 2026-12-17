@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 var failures := 0
 func _initialize() -> void:
 	call_deferred("_run")
@@ -61,9 +62,7 @@ func _run() -> void:
 			check(main.enemy_manager.queue_spawn(enemy_data, Vector3(10, 0, 10), p, 1.0, 1.0, 1.0), "new enemy queues")
 		main.enemy_manager._process(0.016)
 		check(main.enemy_manager.enemy_count() >= 4, "new enemies instantiate")
-		main.queue_free()
-		await process_frame
-		await process_frame
+		await Teardown.release(self, main)
 	rm.mission = null
 	print("EXPANSION_STAGES_PASS" if failures == 0 else "EXPANSION_STAGES_FAIL")
 	quit(0 if failures == 0 else 1)

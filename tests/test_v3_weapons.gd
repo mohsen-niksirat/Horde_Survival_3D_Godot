@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V3 validation: muzzle flash fires at the staff, per-weapon fire SFX
 ## tone caches populate, fireball has an ember trail.
 
@@ -90,6 +91,7 @@ func _initialize() -> void:
 	var wc: Node = player.weapon_controller
 	_check(wc.WEAPON_FLASH_COLORS.has("fireball") and wc.WEAPON_FLASH_COLORS.has("lightning"), "flash color table populated")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V3_WEAPONS_PASS")
 	else:

@@ -8,7 +8,7 @@
 ## فاز ۰ — پایداری و انتشار APK
 **قبل از هر چیز: یک build تمیز و قابل انتشار داشته باشیم.**
 
-- [ ] بررسی و رفع نشت حافظه در PoolManager و تست‌ها (ObjectDB/RID)
+- [x] بررسی و رفع نشت حافظه در PoolManager و تست‌ها (ObjectDB/RID) — ۲۰۲۶-۱۲-۱۷: teardown مشترک تست‌ها (`tests/_teardown.gd`)، `AudioManager.shutdown()`، و مسیر لود همگام `SceneLoader` در headless
 - [ ] Android release APK: keystore، signing در CI، آپلود artifact permanent
 - [ ] اجرای headless suite → ۶۶/۶۶ سبز
 - [ ] Build وب بدون خطا

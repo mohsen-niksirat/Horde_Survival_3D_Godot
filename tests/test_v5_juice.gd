@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V5 validation: damage numbers appear on hit, kill bursts on death,
 ## level-up ring, all pooled round-robin without allocation storms.
 
@@ -86,6 +87,7 @@ func _initialize() -> void:
 	print("STILL: ", still_visible)
 	_check(all_hidden, "damage numbers expire after 0.8s")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V5_JUICE_PASS")
 	else:

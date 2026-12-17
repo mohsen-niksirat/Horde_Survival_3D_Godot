@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 var pool: Node
 ## Graphics overhaul validation: rigged characters, animated enemies, GLB
 ## boss, KayKit dungeon arena layer, and model-based pickups.
@@ -126,6 +127,7 @@ func _initialize() -> void:
 	_check(relic.get_node_or_null("Mesh/ChestRig") != null, "relic chest model attached")
 	pool.release(relic)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("GRAPHICS_RIGS_PASS")
 	else:

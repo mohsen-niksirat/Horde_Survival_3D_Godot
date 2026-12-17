@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Task A4 validation: pause via keyboard (Esc + P), HUD button, repeated
 ## pause/resume stability, restart from pause, world actually halts.
 
@@ -99,6 +100,12 @@ func _initialize() -> void:
 	await process_frame
 	_check(not paused, "restart unpauses")
 
+	# start_game() routes through SceneLoader, which swaps to a fresh run
+	# scene over a few frames; let it land, then release both that scene and
+	# the one this test built.
+	for i in range(6):
+		await process_frame
+	await Teardown.release(self, main, [current_scene])
 	if failures == 0:
 		print("TASK_A4_PASS")
 	else:

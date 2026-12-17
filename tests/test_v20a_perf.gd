@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V20A performance validation: menu async init (deferred panels), weapon
 ## query reuse, XP-orb material recycle guard, enemy animation LOD, boss-bar
 ## throttle, and the auto-tier startup grace window.
@@ -109,9 +110,7 @@ func _initialize() -> void:
 	perf.set_quality(perf.Quality.VERY_LOW, false)
 
 	# Cleanup: free the instantiated scenes so the exit-leak gate stays clean.
-	menu.queue_free()
-	main.queue_free()
-	await process_frame
+	await Teardown.release(self, main, [menu])
 
 	if failures == 0:
 		print("V20A_PERF_PASS")

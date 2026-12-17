@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V16A validation: best_combo / best_level persistence, enriched main-menu
 ## stats line, and achievement panel progress bars for numeric goals.
 
@@ -66,6 +67,7 @@ func _initialize() -> void:
 	_check(bars >= 9, "numeric achievements show progress bars (%d)" % bars)
 	_check(full >= 3, "completed goals show full bars (%d)" % full)
 
+	await Teardown.release(self, panel, [menu])
 	if failures == 0:
 		print("V16A_MENU_PASS")
 	else:

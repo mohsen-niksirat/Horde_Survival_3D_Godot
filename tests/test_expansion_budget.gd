@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 var failures := 0
 func _initialize() -> void:
 	call_deferred("_run")
@@ -57,8 +58,7 @@ func _run() -> void:
 			cards += 1
 			check(child.custom_minimum_size.x <= 366.0, "campaign card phone width")
 	check(cards == 7, "seven mission buttons")
-	campaign.queue_free()
-	await process_frame
+	await Teardown.release(self, campaign)
 	print("EXPANSION_BUDGET_METRICS cap=", cap, " peak=", max_count, " queue_peak=", max_queued, " requests=3000")
 	print("EXPANSION_BUDGET_PASS" if failures == 0 else "EXPANSION_BUDGET_FAIL")
 	quit(0 if failures == 0 else 1)

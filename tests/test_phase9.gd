@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 9 test: evolutions, relics, pet, abilities, combo, achievements,
 ## meta save on game over.
 
@@ -139,6 +140,7 @@ func _initialize() -> void:
 	_check(save_manager.get_meta_data("total_kills", 0) >= 1, "kill persisted at run end")
 	_check(save_manager.get_meta_data("achievements", {}).has("kill_1"), "First Blood unlocked")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE9_TEST_PASS")
 	else:

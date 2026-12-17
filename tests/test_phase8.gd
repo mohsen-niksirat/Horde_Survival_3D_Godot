@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 8 test: elite promotion (abilities, shield, thorns, split, explode),
 ## elite cadence, boss spawn, phases, telegraph slam, fan, rewards.
 
@@ -126,6 +127,7 @@ func _initialize() -> void:
 	# test the leftover 301s clock can trigger a second Endless boss spawn
 	# which legitimately re-enters BOSS state, so state is not asserted here.
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE8_TEST_PASS")
 	else:

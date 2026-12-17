@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 4 test: fireball auto-targets, projectile spawns, travels, AOE
 ## kills enemy, damage pipeline (crit/armor), cooldown, pool recycling.
 
@@ -73,6 +74,7 @@ func _initialize() -> void:
 	var final2: float = health.take_damage(ev2)
 	_check(final2 == 1.0, "minimum 1 damage enforced (got %.1f)" % final2)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE4_TEST_PASS")
 	else:

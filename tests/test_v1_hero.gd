@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V1 validation: hero model parts exist and the active visual animates.
 ## Rig path: AnimationPlayer locomotion states. Fallback path: procedural
 ## bob + run lean on the primitive Root.
@@ -56,6 +57,7 @@ func _initialize() -> void:
 	_check(cam.current, "camera still current")
 	_check(player.weapon_controller.weapons.size() >= 1, "weapons intact")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V1_HERO_PASS")
 	else:

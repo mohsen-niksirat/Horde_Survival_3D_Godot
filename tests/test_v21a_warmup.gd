@@ -59,7 +59,10 @@ func _initialize() -> void:
 
 	# Free the scene before quitting so the exit-leak gate stays clean.
 	main.queue_free()
-	await process_frame
+	root.get_node("AudioManager").shutdown()
+	for i in range(10):
+		await process_frame
+		await physics_frame
 
 	_finish()
 

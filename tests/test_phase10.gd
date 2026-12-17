@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 10 test: procedural SFX generation, settings persistence,
 ## volume application, screen feedback bind, boot click gate (desktop skips).
 
@@ -70,6 +71,7 @@ func _initialize() -> void:
 	settings._on_volume(0.9, "sfx_volume")
 	_check(absf(save.get_setting("sfx_volume", 0.0) - 0.9) < 0.01, "settings persist sfx volume")
 
+	await Teardown.release(self, main, [menu])
 	if failures == 0:
 		print("PHASE10_TEST_PASS")
 	else:

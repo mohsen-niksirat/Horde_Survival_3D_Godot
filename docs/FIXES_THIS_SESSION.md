@@ -56,3 +56,15 @@
 - All changed .gd files pass `gdparse` (gdtoolkit 4.5).
 - Godot 4.3 headless import: 0 script errors.
 - Re-run at 2026-12-16 on Godot 4.7.2: **66/66 suites PASS** (`tools/run_tests.py`), including `test_store.gd` after the two fixes above. Leak-at-exit warnings remain in several suites (`test_phase3a_assets` also leaks physics RIDs) and are reported separately by the runner, not as passes.
+
+## Exit-leak cleanup (2026-12-17)
+- **`AudioManager.shutdown()`** (scripts/audio/audio_manager.gd): stops the music and every SFX player, clears the tone cache and SFX gate, and resets `prewarm_done`, so no playback or cached stream survives to exit.
+- **`SceneLoader.can_thread()` is false in headless** (scripts/core/scene_loader.gd): a threaded scene load leaves 10–16 `RefCounted` GDScript loader objects alive at process exit. Headless runs (the test suite) now take the direct `load()` path; Web keeps its single-thread fallback and desktop keeps the threaded path.
+- **Shared teardown helper** (`tests/_teardown.gd`): `Teardown.release(self, main, [extra])` frees the run scene/menus, pumps frames, then clears the pools, shuts the audio manager down and pumps again. Called before `quit()` by 50 test scripts (Main/Menu-based tests, phase tests, store/UI/meta tests).
+- Order matters: pool nodes are `queue_free`d only after the owning scene is gone. Clearing the pools in the same frame as the scene made the dummy renderer log `Parameter "material" is null`. `EnemyManager.clear_all()` is deliberately not called in the helper for the same reason on runs that never spawned.
+- `test_task_a4` also releases the fresh run scene that `GameManager.start_game()` puts in as `current_scene`.
+- Pre-existing flakes observed, not caused by this work: `test_visibility_fix` and `test_task_a4` occasionally hang in their own body (reproduced on unmodified HEAD), and `test_v2_enemy` can time out under load.
+
+### Verification
+- `python tools/run_tests.py --godot Godot_v4.7.2-stable_win64_console.exe`: **68/68 suites PASS, 0 `cleanup_warnings`** (build/test-results-final3/summary.json).
+- Root cause isolation probes: menu-only and main-only probes were clean; `Boot.tscn` leaked 10 (SceneLoader threaded load), Enemy +1, PerformanceManager auto-tick +4; a bare `load_threaded_request(MainMenu.tscn)` leaked 11–16 while a `.tres` threaded load leaked 0.

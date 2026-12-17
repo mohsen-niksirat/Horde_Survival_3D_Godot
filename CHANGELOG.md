@@ -145,6 +145,16 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   competing "Kills: N  Gold: M" format that the 10 Hz label refresh
   instantly overwrote. The refreshed line now carries kills, gold and run
   phase in one place.
+- **Headless test suite exit leaks**: tests that build `Main.tscn` or the
+  menus now tear them down before `quit()` through a shared
+  `tests/_teardown.gd` (free scene → clear pools → `AudioManager.shutdown()`
+  → pump frames), so deferred frees and audio playbacks no longer survive to
+  exit as `ObjectDB instances were leaked at exit`. `AudioManager.shutdown()`
+  is new: it stops every player and drops the stream caches.
+  `SceneLoader.can_thread()` is false in headless runs, so the test suite
+  takes the direct `load()` path; threaded scene loads finish on worker
+  threads whose GDScript loader objects are still alive at exit (10–16
+  leaked `RefCounted` per load). Desktop/Web builds keep the threaded path.
 
 ### Removed
 - `web/index.html` — a stale duplicate of the real export shell

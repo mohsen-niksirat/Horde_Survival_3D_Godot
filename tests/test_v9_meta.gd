@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V9 validation: Endless flag + recurring bosses, meta shop economy
 ## (buy/apply to stats), save round-trip of upgrade levels.
 
@@ -88,6 +89,7 @@ func _initialize() -> void:
 	_check(menu.get_node_or_null("Center/Layout/EndlessCheck") != null, "ENDLESS checkbox exists")
 	_check(menu.get_node_or_null("MetaShop") != null, "MetaShop embedded in menu")
 
+	await Teardown.release(self, main, [menu, shop])
 	if failures == 0:
 		print("V9_META_PASS")
 	else:

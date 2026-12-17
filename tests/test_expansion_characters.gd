@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 
 var failures := 0
 
@@ -62,8 +63,7 @@ func _run() -> void:
 	select._fit_layout()
 	check(select.cards.columns == 1, "phone one-column layout")
 	check(CharacterData.unlock_requirement("invalid") > 1000000, "unknown save id denied")
-	select.queue_free()
-	await process_frame
+	await Teardown.release(self, select)
 	gm.selected_character_id = "mage"
 	print("EXPANSION_CHARACTERS_PASS" if failures == 0 else "EXPANSION_CHARACTERS_FAIL")
 	quit(0 if failures == 0 else 1)

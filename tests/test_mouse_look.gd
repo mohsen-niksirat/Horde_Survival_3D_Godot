@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Mouse-look rotation must be UNBOUNDED (pointer-locked relative motion),
 ## not limited by screen edges.
 
@@ -55,6 +56,7 @@ func _initialize() -> void:
 	var pitch: float = rig._pitch
 	_check(pitch <= deg_to_rad(rig.pitch_max_deg) + 0.001 and pitch >= deg_to_rad(rig.pitch_min_deg) - 0.001, "pitch clamped (%.2f rad)" % pitch)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("MOUSE_LOOK_UNBOUNDED_PASS")
 	else:

@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V7 validation: weapon icons render with levels, bars ease, combo pops,
 ## menu animated background draws.
 
@@ -58,6 +59,7 @@ func _initialize() -> void:
 	menu.queue_free()
 	_check(orbs >= 14, "bg orbs spawned (%d)" % orbs)
 
+	await Teardown.release(self, main, [menu])
 	if failures == 0:
 		print("V7_UI_PASS")
 	else:

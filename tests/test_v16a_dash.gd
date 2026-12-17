@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V16A validation: dash component — burst movement, i-frames, cooldown,
 ## HUD indicator, dash SFX preset, and re-trigger after cooldown.
 
@@ -62,6 +63,7 @@ func _initialize() -> void:
 	var again: bool = dash.try_dash(Vector3(1, 0, 0))
 	_check(again and dash.dash_count == count0 + 1, "dash re-triggers after cooldown")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("V16A_DASH_PASS")
 	else:

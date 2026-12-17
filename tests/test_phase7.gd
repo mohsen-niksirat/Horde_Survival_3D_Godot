@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 7 test: 5 weapons — fireball, magic missile (homing), orbiting
 ## shield (contact), divine spear (pierce), lightning (AOE strike);
 ## status effects (burn DoT, slow, freeze) + hit flash.
@@ -165,6 +166,7 @@ func _initialize() -> void:
 		orbit = orbit_root.get_child(0)
 	_check(orbit != null, "orbit weapon node created")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE7_TEST_PASS")
 	else:

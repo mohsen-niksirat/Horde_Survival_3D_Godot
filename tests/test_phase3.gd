@@ -87,6 +87,16 @@ func _initialize() -> void:
 	var stats: Dictionary = pool_manager.get_pool_stats("res://scenes/enemies/Enemy.tscn")
 	_check(stats.get("created", 0) >= 1, "enemy pool tracks creation")
 
+	# Teardown: drop enemies and pooled instances, free the run, then pump
+	# frames so the deferred frees run before quit (otherwise they leak).
+	em.clear_all()
+	pool_manager.clear_all()
+	main.queue_free()
+	root.get_node("AudioManager").shutdown()
+	for i in range(10):
+		await process_frame
+		await physics_frame
+
 	if failures == 0:
 		print("PHASE3_TEST_PASS")
 	else:

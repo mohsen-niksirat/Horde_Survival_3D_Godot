@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Task A5 validation: smooth zoom — mouse wheel (event routing), pinch
 ## (InputManager path), clamped min/max, camera collision arm intact.
 
@@ -67,6 +68,7 @@ func _initialize() -> void:
 	# --- Camera collision arm intact (margin set) ---
 	_check(arm.margin > 0.0, "spring arm collision margin set (%.2f)" % arm.margin)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("TASK_A5_PASS")
 	else:

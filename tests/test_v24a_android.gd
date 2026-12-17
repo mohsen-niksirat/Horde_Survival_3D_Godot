@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## V24A — Android port support validation.
 ##
 ## Covers Phase 1 of the improvement plan:
@@ -115,8 +116,7 @@ func _initialize() -> void:
 		_check(menu.handle_back_request() == true, "back closes an open panel")
 		_check(not char_panel.visible, "back hides the open panel")
 		_check(menu.handle_back_request() == false, "back reports nothing to close when no panel is open")
-	menu.queue_free()
-	await process_frame
+	await Teardown.release(self, menu)
 
 	_finish()
 

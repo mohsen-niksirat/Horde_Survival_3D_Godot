@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Phase 6 test: XP → level up pauses game, choices generated, applied,
 ## modifiers affect stats, resume works.
 
@@ -115,6 +116,7 @@ func _initialize() -> void:
 	progression.apply_choice(heal_opt)
 	_check(player.health.current_hp > hp_after_damage, "heal applied")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("PHASE6_TEST_PASS")
 	else:

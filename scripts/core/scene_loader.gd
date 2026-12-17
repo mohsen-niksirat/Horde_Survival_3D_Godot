@@ -25,9 +25,13 @@ func _ready() -> void:
 	_build_overlay()
 
 ## Web exports here use the single-threaded template, so worker threads are
-## not available there; those builds fall back to a direct load.
+## not available there; those builds fall back to a direct load. Headless
+## runs (the test suite) also use the direct path: a threaded scene load
+## finishes on worker threads whose GDScript loader objects are still alive
+## when the process exits, which the headless runner reports as leaked
+## RefCounted instances. Nothing waits on frame pacing in headless anyway.
 func can_thread() -> bool:
-	return not OS.has_feature("web")
+	return not OS.has_feature("web") and DisplayServer.get_name() != "headless"
 
 func _build_overlay() -> void:
 	_overlay = CanvasLayer.new()

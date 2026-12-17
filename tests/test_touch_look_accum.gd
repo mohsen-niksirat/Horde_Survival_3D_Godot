@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Touch look accumulation: multiple drag events in one frame must add up
 ## (no rotation dropped), and the camera consumes them exactly once.
 
@@ -41,6 +42,7 @@ func _initialize() -> void:
 	# 120px * 0.0032 = 0.384 rad expected (4 drags x 30px)
 	_check(yaw_delta > 0.3, "camera applied accumulated touch look (%.3f rad)" % yaw_delta)
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("TOUCH_LOOK_ACCUM_PASS")
 	else:

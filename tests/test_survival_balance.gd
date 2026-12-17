@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Survival balance: hearts drop from EARLY enemies (bat/drone) and heal;
 ## bat damage/cooldown capped.
 
@@ -70,6 +71,7 @@ func _initialize() -> void:
 	_check(bat.attack_cooldown >= 0.8, "bat attack cooldown >= 0.8 (%.1f)" % bat.attack_cooldown)
 	_check(bat.move_speed <= 4.5, "bat speed <= 4.5 (slower than player 6.0)")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("SURVIVAL_BALANCE_PASS")
 	else:

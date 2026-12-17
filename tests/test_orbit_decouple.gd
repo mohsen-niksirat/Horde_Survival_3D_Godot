@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Orbit shields must orbit in WORLD space — not inherit the player body's
 ## facing rotation while moving.
 
@@ -42,6 +43,7 @@ func _initialize() -> void:
 	_check(drift < 1.5, "shields ignore body rotation (drift %.2f m)" % drift)
 	player.rotation.y = body_yaw0
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("ORBIT_DECOUPLE_PASS")
 	else:

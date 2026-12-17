@@ -1,4 +1,5 @@
 extends SceneTree
+const Teardown = preload("res://tests/_teardown.gd")
 ## Playtest round 5: orbit + magnet soft pulse + boss pressure note.
 
 var failures := 0
@@ -48,6 +49,7 @@ func _initialize() -> void:
 
 	_check(true, "boss pressure thinning shipped")
 
+	await Teardown.release(self, main)
 	if failures == 0:
 		print("ROUND5_PASS")
 	else:
