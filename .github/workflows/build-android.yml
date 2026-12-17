@@ -5,20 +5,32 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to rebuild and attach to (e.g. v2.1.0). Leave empty to build the selected ref.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 concurrency:
-  group: android
+  # Per-ref group: a push to main must not cancel a tag build.
+  group: android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Setup Godot
         uses: lihop/setup-godot@v2
@@ -63,29 +75,73 @@ jobs:
           name: headless-test-results-android
           path: build/test-results
 
-      # Debug-signed APK: installable on a device for QA without a keystore.
-      # A release APK with a keystore secret is added later (see docs/ANDROID.md).
-      - name: Export Android debug APK
+      # Release signing: when the three repository secrets exist, the preset
+      # is pointed at the decoded keystore and a release-signed APK is built.
+      # Without them the workflow falls back to a debug-signed APK so forks
+      # and secret-less runs still produce something installable.
+      - name: Check signing secrets
+        id: signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" && -n "${ANDROID_KEYSTORE_PASSWORD:-}" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "Release keystore secrets found; building a release-signed APK."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release keystore secrets are not configured; exporting a debug-signed APK."
+          fi
+
+      - name: Decode release keystore
+        if: steps.signing.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/signing
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > build/signing/horde-release.keystore
+
+      - name: Point the Android preset at the release keystore
+        if: steps.signing.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Passwords are written to the gitignored working copy only; the
+          # committed export_presets.cfg keeps no keystore values.
+          cat >> export_presets.cfg <<EOF
+          keystore/release="$PWD/build/signing/horde-release.keystore"
+          keystore/release_user="${ANDROID_KEY_ALIAS:-horde}"
+          keystore/release_password="$ANDROID_KEYSTORE_PASSWORD"
+          EOF
+
+      - name: Export Android APK
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/android
-          godot --headless --export-debug "Android" build/android/HordeSurvival3D.apk
+          if [[ "${{ steps.signing.outputs.available }}" == "true" ]]; then
+            godot --headless --export-release "Android" build/android/HordeSurvival3D-release.apk
+          else
+            godot --headless --export-debug "Android" build/android/HordeSurvival3D.apk
+          fi
+          ls -l build/android/*.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HordeSurvival3D-debug-apk
+          name: HordeSurvival3D-apk
           path: build/android/*.apk
           retention-days: 14
 
       # Tag pushes (v*) also get a GitHub Release from tag-release.yml; attach
-      # the debug-signed APK to that release so it is not limited to the
-      # 14-day artifact window. action-gh-release creates the release if it
-      # does not exist yet, or appends the asset to the one already made.
+      # the APK to that release so it is not limited to the 14-day artifact
+      # window. A manual run with the `tag` input rebuilds that tag and adds
+      # the APK to its existing release (e.g. to ship a signed build after
+      # the signing secrets were added). action-gh-release creates the release
+      # if it does not exist yet, or appends the asset to the one already made.
       - name: Attach APK to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event.inputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
-          files: build/android/HordeSurvival3D.apk
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          files: build/android/*.apk
           fail_on_unmatched_files: true

@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **Android CI release signing**: `build-android.yml` builds a release-signed
+  APK (`HordeSurvival3D-release.apk`) when the repository secrets
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and
+  `ANDROID_KEY_ALIAS` exist, and falls back to the debug-signed APK otherwise.
+  A manual run with the new `tag` input rebuilds an existing tag and attaches
+  the APK to its GitHub Release. Tag builds use a per-ref concurrency group
+  so a push to `main` no longer cancels them.
+
 ## [v2.1.0] - 2026-12-17
 
 ### Added

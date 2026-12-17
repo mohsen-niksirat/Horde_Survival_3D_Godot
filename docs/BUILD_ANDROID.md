@@ -38,29 +38,48 @@ The `Android` preset already lives in `export_presets.cfg`:
 1. Installs Godot 4.7.2 + export templates + JDK 17
 2. Imports assets headless and refuses to build on import errors
 3. Runs the headless test suite (`tools/run_tests.py`)
-4. Exports a **debug-signed** APK to `build/android/HordeSurvival3D.apk`
-5. Uploads it as the `HordeSurvival3D-debug-apk` artifact (14-day retention)
-6. On a `v*` tag, also attaches the APK to the GitHub Release
-   (`HordeSurvival3D.apk`, permanent)
+4. Exports a **release-signed** APK to `build/android/HordeSurvival3D-release.apk`
+   when the signing secrets exist, otherwise a **debug-signed** APK to
+   `build/android/HordeSurvival3D.apk`
+5. Uploads it as the `HordeSurvival3D-apk` artifact (14-day retention)
+6. On a `v*` tag (or a manual run with the `tag` input), also attaches the APK
+   to the GitHub Release (permanent)
 
 Download it from the Actions run summary → Artifacts → unzip → install the APK
 on a device (Android may ask to allow "install from unknown sources"). For a
 tagged release (`v2.1.0`, …) the same APK is attached to the GitHub Release
 page.
 
-## Release APK (later)
+## Release APK signing (CI)
 
-A release build needs a keystore. The intended setup:
+The `Android` release build is signed in CI from three repository secrets
+(Settings → Secrets and variables → Actions):
 
-1. Generate a keystore locally (`keytool -keyalg RSA -genkeypair -alias horde ...`).
-2. Store it in the repo as `android/keystore.tres` **or** keep it out of git and
-   upload it as a CI secret. The credential file must never be committed.
-3. Add a `release` build to the export preset pointing at the keystore.
-4. Sign the CI secret in as `ANDROID_KEYSTORE_BASE64` + `ANDROID_KEYSTORE_PASSWORD`
-   and decode it in the workflow before exporting.
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | base64 of the PKCS12 release keystore |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | key alias (`horde`) |
 
-Until that exists, CI only produces debug APKs — tagged releases (`v*`) attach that
-debug-signed APK to the GitHub Release for device QA.
+When the secrets are present the workflow decodes the keystore to
+`build/signing/horde-release.keystore`, appends the `keystore/release*` options
+to the working copy of `export_presets.cfg` (never committed) and runs
+`godot --headless --export-release "Android" build/android/HordeSurvival3D-release.apk`.
+Without the secrets it falls back to a debug-signed APK so forks still build.
+
+Keystore creation (one-off; keep the file and password safe — losing them
+means a new package identity for store updates):
+
+```bash
+keytool -genkeypair -v -keystore horde-release.keystore -storetype PKCS12 \
+  -alias horde -keyalg RSA -keysize 2048 -validity 10000 \
+  -dname "CN=HordeSurvival 3D, O=Mohsen Niksirat, C=IR"
+base64 -w0 horde-release.keystore   # -> ANDROID_KEYSTORE_BASE64
+```
+
+After adding the secrets, rebuild an existing tag from the Actions tab:
+**Build Android APK → Run workflow → `tag` = `v2.1.0`** (or push a new `v*`
+tag). The signed APK is attached to that tag's GitHub Release.
 
 ## Mobile checklist (implemented)
 
