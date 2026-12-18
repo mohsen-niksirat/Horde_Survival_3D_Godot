@@ -21,7 +21,13 @@ func _initialize() -> void:
 	main.get_node("WaveManager").stop()
 	em.clear_all()
 	player.weapon_controller.weapons.clear()
-	player.experience.xp_to_next = 999999.0
+	# V33A: the bird companion fires on its own. A stray pet bolt landing on one
+	# of the two comparison targets would decide this test instead of the burn
+	# bonus, so the flock sits it out.
+	var pet := main.get_node_or_null("Pet")
+	if pet != null:
+		pet.queue_free()
+		await process_frame
 
 	# --- Firestorm synergy: fireball + lightning = +15% might, once ---
 	var might0: float = player.get_stat("might")
@@ -56,7 +62,10 @@ func _initialize() -> void:
 		if e != enemy and e.data.id == "tank_golem":
 			clean = e
 	var clean_hp0: float = clean.health.current_hp
-	var lightning_data: WeaponData = load("res://data/weapons/lightning.tres")
+	var lightning_data: WeaponData = (load("res://data/weapons/lightning.tres") as WeaponData).duplicate()
+	# Deterministic: a random crit on either target (±2x damage) swamps the +50%
+	# burn bonus this check exists for. This was the suite's known flake.
+	lightning_data.crit_chance = 0.0
 	var li := WeaponInstance.new()
 	li.setup(lightning_data, player.weapon_controller)
 	var proj_root: Node3D = main.get_node("Projectiles")
