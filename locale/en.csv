@@ -85,5 +85,5 @@ SHOP_COMPANION_EQUIPPED,%s is flying with you now
 SHOP_COMPANION_LOCKED,Buy this bird first
 PAUSE_EXIT_TITLE,End this run?
 PAUSE_EXIT_BODY,"Gold, kills and best time are saved. The run itself ends here."
-CREDITS_ART,"Art: Poly Pizza / Google Data Arts Team, Sherkiz, Quaternius (CC BY 3.0 / CC0)"
+CREDITS_ART,"Art: Poly Pizza — Google Data Arts Team, Poly by Google, jeremy (CC BY 3.0)"
 MENU_STAT_ENDLESS,Endless best: %d min

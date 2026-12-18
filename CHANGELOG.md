@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [v2.2.1] - 2026-12-18
+
+### Fixed
+- **Flock credits were incomplete**: the settings credits line named an author
+  whose model is not shipped and omitted the one whose art is. The falcon is
+  the static "Hawk" by **jeremy** (CC BY 3.0), not the skinned Sherkiz rig
+  (evaluated, rejected because its skeleton-bound bounds could not be scaled
+  reliably). `CREDITS_ART`, `assets/models/companions/LICENSE.txt`,
+  `docs/ASSET_CREDITS.md` and the research note now list exactly the four
+  authors who ship: Google Data Arts Team, Poly by Google and jeremy
+  (CC BY 3.0) via Poly Pizza.
+
 ## [v2.2.0] - 2026-12-18
 
 ### Added
