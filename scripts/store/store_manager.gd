@@ -19,6 +19,7 @@ const META_OWNED := "owned_items"
 const META_GEMS := "gems"
 const META_NO_ADS := "no_ads"
 const META_REROLL := "reroll_tokens"
+const META_COMPANION := "companion_id"
 
 var provider: Object = null
 
@@ -80,6 +81,39 @@ func store_unlock_for(character_id: String) -> Dictionary:
 		if best.is_empty() or int(item["price"]) < int(best["price"]):
 			best = {"id": item["id"], "price": int(item["price"]), "currency": str(item.get("currency", "tomans"))}
 	return best
+
+# ---------------------------------------------------------------- companions
+
+## Bird companions the player owns, as catalog ids. The starter bird is always
+## available so a fresh save still flies with something.
+func owned_companions() -> Array:
+	var out: Array = [CompanionCatalog.STARTER]
+	for item_id in SaveManager.get_meta_data(META_OWNED, []):
+		var item := StoreCatalogScript.get_item(str(item_id))
+		if item.is_empty():
+			continue
+		var bird := str(item.get("grants", {}).get("unlock_companion", ""))
+		if bird != "" and not out.has(bird):
+			out.append(bird)
+	return out
+
+func has_companion(bird_id: String) -> bool:
+	return owned_companions().has(bird_id)
+
+## The bird currently flying beside the player (falls back to the starter when
+## the saved choice is missing or was never bought on this device).
+func selected_companion() -> String:
+	var saved := str(SaveManager.get_meta_data(META_COMPANION, CompanionCatalog.STARTER))
+	if saved == "" or not CompanionCatalog.has_bird(saved) or not has_companion(saved):
+		return CompanionCatalog.STARTER
+	return saved
+
+## Choose an owned bird. Returns false when it is not owned.
+func select_companion(bird_id: String) -> bool:
+	if not CompanionCatalog.has_bird(bird_id) or not has_companion(bird_id):
+		return false
+	SaveManager.set_meta_data(META_COMPANION, bird_id)
+	return true
 
 # ---------------------------------------------------------------- purchase
 
@@ -150,6 +184,12 @@ func deliver(item_id: String) -> void:
 		SaveManager.set_meta_data(META_OWNED, _owned_with(item_id))
 	if grants.has("reroll_tokens"):
 		SaveManager.set_meta_data(META_REROLL, reroll_tokens() + int(grants["reroll_tokens"]))
+	if grants.has("unlock_companion"):
+		# Buying a bird also equips it — nobody wants to hunt for a second tap.
+		var bird := str(grants["unlock_companion"])
+		SaveManager.set_meta_data(META_OWNED, _owned_with(item_id))
+		if CompanionCatalog.has_bird(bird):
+			SaveManager.set_meta_data(META_COMPANION, bird)
 
 	# Consumables are repeatable; only non-consumables are recorded as owned.
 	if item["kind"] == "nonconsumable":

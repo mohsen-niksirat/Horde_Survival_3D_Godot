@@ -29,6 +29,9 @@ func _ready() -> void:
 	EventBus.game_state_changed.connect(_on_game_state_changed)
 	zoom_in.pressed.connect(func(): InputManager.add_zoom_delta(-BUTTON_ZOOM_STEP))
 	zoom_out.pressed.connect(func(): InputManager.add_zoom_delta(BUTTON_ZOOM_STEP))
+	# Shared look: the zoom pills must read as the same controls as the HUD.
+	UIKit.apply_button(zoom_in, "secondary", 28, 76)
+	UIKit.apply_button(zoom_out, "secondary", 28, 76)
 	# Android notch / punch-hole: the zoom buttons sit in the bottom-right
 	# corner, exactly where a cutout or gesture bar lives.
 	get_viewport().size_changed.connect(_apply_safe_area)

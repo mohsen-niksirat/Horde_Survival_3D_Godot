@@ -15,7 +15,12 @@ func _initialize() -> void:
 	var menu_ps: PackedScene = load("res://scenes/menu/MainMenu.tscn")
 	var menu := menu_ps.instantiate()
 	root.add_child(menu)
-	_check(menu.get_node("Stats").text.contains("Gold"), "stats line ready on first frame")
+	# V33A: the stats line moved into the gold/gems/best chips + a compact
+	# wins/kills footer. Same guarantee: it is populated on the first frame.
+	var chips: Node = menu.get_node("TopBar")
+	var stats_text: String = (menu.get_node("Stats") as Label).text
+	_check(chips.get_child_count() == 3 and stats_text.contains("Wins"),
+		"stat chips and footer ready on first frame")
 	# Direct-call the deferred builders (call_deferred fires post-frame; the
 	# scene already pre-instances both panels so the guards no-op safely).
 	menu._instantiate_panel()

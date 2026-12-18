@@ -1,6 +1,6 @@
 # نقشه‌راه توسعه — HordeSurvival 3D
 
-> وضعیت: در جریان · به‌روز: ۲۰۲۶-۱۲-۱۶
+> وضعیت: در جریان · به‌روز: ۲۰۲۶-۱۲-۱۸
 > هر مرحله: پیاده‌سازی → تست headless + دستی → commit+push → مرحله بعد
 
 ---
@@ -12,6 +12,7 @@
 - [ ] Android release APK: keystore، signing در CI، آپلود artifact permanent — ۲۰۲۶-۱۲-۱۷: keystore ساخته شد (`~/.android/hordesurvival-release`)، ورک‌فلو امضای ریلیز و آپلود به ریلیز آماده است؛ افزودن ۳ secret (`ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS`) و اجرای دستی Build Android APK با `tag=v2.1.0` باقی است
 - [x] اجرای headless suite → ۶۸/۶۸ سبز، صفر هشدار `cleanup_warnings` (۲۰۲۶-۱۲-۱۷)
 - [x] رفع باگ‌های تست دستگاه Android (v2.1.1) — ۲۰۲۶-۱۲-۱۷: دَش بی‌حرکت به عقب (جهت رو‌به‌رو در `hud.gd`/`Player.get_facing_dir()`)؛ دشمن‌های نامرئی در LOW/MEDIUM (فرورفتن در کف در شاخهٔ throttle `enemy.gd`)؛ FPS ۱۱۰–۱۲۰ روی گوشی ۶۰ هرتز (`Engine.max_fps = 60` در `PerformanceManager._apply_frame_cap()` + vsync صریح)؛ سبک‌سازی ULTRA موبایل (بدون نور پویا، LOD همیشه، بدون MSAA، سایه فقط ULTRA، مقیاس ۰٫۸۵/۰٫۹، سقف دشمن ۱۱۰). تست رگرسیون: `tests/test_v32a_device_fixes.gd`
+- [x] بازنویسی UI/منو/تنظیمات برای موبایل + یاران پرنده (v2.2.0) — ۲۰۲۶-۱۲-۱۸: کیت ظاهری مشترک (`scripts/ui/ui_kit.gd`)، منوی کارتی دوستونه با پس‌زمینهٔ لایه‌ای، تنظیمات اسکرول‌شو با بخش‌بندی و نمایش مقدار، پنل توقف با تأیید خروج، HUD لمسی بزرگ‌تر و safe-area؛ دکمهٔ بازگشت اندروید دیگر برنامه را نمی‌بندد (`quit_on_go_back=false` + گروه `back_handler`)؛ پنج پرندهٔ همراه (کلاغ، غراب، جغد، شاهین، عقاب) با مدل GLB و پنج الگوی شلیک متفاوت که در فروشگاه با جم خریداری و انتخاب می‌شوند. تست: `tests/test_v33a_ui_flock.gd`
 - [x] Build وب بدون خطا — `Deploy Web Build` روی main سبز است
 
 **خروجی:** APK ریلیز + وب سبز

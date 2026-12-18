@@ -68,3 +68,22 @@ SHOP_OWNED,OWNED
 SHOP_BOUGHT,Purchased: {name}
 SHOP_FAILED,Could not buy: {reason}
 META_RECORDS,Best: {best} · Wave {wave} · Combo {combo} · Lv {level} · Kills {kills}
+MENU_QUIT_TITLE,Leave the arena?
+MENU_QUIT_BODY,Your gold and progress are already saved.
+MENU_QUIT_YES,QUIT
+MENU_QUIT_NO,STAY
+MENU_STAT_WINS,Wins: %d
+MENU_STAT_KILLS,Kills: %d
+MENU_STAT_ACH,Achievements: %d
+MENU_STAT_RUNS,Runs: %d
+MENU_STAT_MISSIONS,Missions: %d/8
+SHOP_USE,USE
+SHOP_EQUIPPED,FLYING
+SHOP_COMPANIONS_TITLE,BIRD COMPANIONS
+SHOP_SUPPLIES_TITLE,SUPPLIES
+SHOP_COMPANION_EQUIPPED,%s is flying with you now
+SHOP_COMPANION_LOCKED,Buy this bird first
+PAUSE_EXIT_TITLE,End this run?
+PAUSE_EXIT_BODY,"Gold, kills and best time are saved. The run itself ends here."
+CREDITS_ART,"Art: Poly Pizza / Google Data Arts Team, Sherkiz, Quaternius (CC BY 3.0 / CC0)"
+MENU_STAT_ENDLESS,Endless best: %d min

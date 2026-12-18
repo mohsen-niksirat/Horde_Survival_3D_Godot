@@ -82,3 +82,42 @@
 - Run 194 (`36f4208`, docs-only) failed later, at "Run headless tests" — one of the known flaky bodies.
 - Fix: both `deploy-web.yml` and `build-android.yml` now wrap the import in a 3-attempt loop that clears `.godot` between attempts and fails only on a clean exit with `^ERROR:`/`SCRIPT ERROR:` in the log; the headless test step retries the whole suite once.
 - `locale/en.en.translation` and `locale/fa.fa.translation` were regenerated with Godot 4.7.2: the committed binaries had identical messages (`fa` 69/69 keys compared) but a different serialization (3128→3400 and 4147→4487 bytes), i.e. they came from another engine build. Verified idempotent (second import hash identical) and `test_v28a_localization`, `test_v7_ui`, `test_v9_meta` pass.
+
+## UI/mobile pass + bird companions (2026-12-18, v2.2.0)
+- **Android back closed the app instantly.** `InputManager` already forwarded
+  `NOTIFICATION_WM_GO_BACK_REQUEST` to `GameManager.handle_back_request()`, but
+  `project.godot` never set `display/window/handheld/quit_on_go_back`, whose
+  engine default is `true`: the process died before the notification reached
+  the game, so the pause menu and the "quit?" sheet were unreachable. Fixed by
+  setting it to `false` plus a new `back_handler` group: settings, tutorial and
+  the exit prompt each consume the press while visible, and only then does the
+  state machine act (PLAYING→pause, PAUSED→resume, LEVEL_UP→close, menu→close
+  panel or ask to quit).
+- **Settings overflowed on a phone.** The sheet was a plain VBox ~1140 px tall
+  in a 720 px viewport, so CLOSE was off-screen. `Center/Panel` is now a
+  ScrollContainer capped to the safe area, rows are grouped under
+  AUDIO/GRAPHICS/CONTROLS/GAME headers, and every slider shows its value.
+- **UI rewrite.** New `scripts/ui/ui_kit.gd` (palette, glass styleboxes, 48 px
+  touch targets) and `scripts/ui/flow_columns.gd` (a Container that lays its
+  children in 1–2 columns while keeping them *direct children*, so every
+  `Center/Layout/<Button>` path the tests use still resolves). The main menu is
+  a two-column card grid over a layered animated backdrop with gold/gems/best
+  chips; the pause overlay is a stats card with a destructive action behind a
+  confirmation; HUD bars/buttons use the same palette (ability 104 px, pause
+  56 px).
+- **Flock (5 birds).** `scripts/player/companion_catalog.gd` holds the numbers;
+  `pet.gd` is now data-driven (rapid / pierce / heavy / bolt / scatter, each
+  with its own damage, cooldown, projectile speed, hover height and model).
+  StoreCatalog mirrors each bird as a gem-priced non-consumable; buying equips
+  it, owned birds get a USE button.
+- **Model gotchas fixed while integrating the GLBs** (Poly Pizza, CC BY 3.0):
+  the flyers carry colour in vertex colours only, so they rendered pure white
+  until `vertex_color_use_as_albedo` was enabled; the skinned hawk measured a
+  0.05-unit AABB and blew up to 473 units when scaled, so it was replaced by
+  the static hawk and aircraft are normalised by their largest dimension in
+  world space; the static crow/hawk get a code-driven bank + hover so they read
+  as gliding rather than perched.
+- **Test**: `tests/test_v33a_ui_flock.gd` (back routing, menu grid geometry and
+  touch sizes, scrollable settings, pause confirmation, catalog integrity,
+  shop purchase/equip, per-bird pet stats, 3-shot eagle fan vs 1-shot crow,
+  leash still holds).

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://menu0000000001"]
+[gd_scene load_steps=11 format=3 uid="uid://menu0000000001"]
 
 [ext_resource type="Script" path="res://scenes/menu/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/menu/SettingsMenu.tscn" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/AchievementPanel.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/menu/CampaignMenu.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/menu/StorePanel.tscn" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/flow_columns.gd" id="10"]
 
 [node name="MainMenu" type="Control"]
 layout_mode=3
@@ -29,101 +30,135 @@ anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
 grow_vertical=2
-color=Color(0.101961, 0.109804, 0.14902, 0.55)
+mouse_filter=2
+color=Color(0.043137, 0.050980, 0.078431, 0.32)
+
+[node name="Header" type="VBoxContainer" parent="."]
+layout_mode=1
+anchors_preset=5
+anchor_right=1.0
+offset_left=24.0
+offset_top=14.0
+offset_right=-24.0
+offset_bottom=124.0
+grow_horizontal=2
+mouse_filter=2
+theme_override_constants/separation=0
+
+[node name="Title" type="Label" parent="Header"]
+layout_mode=2
+theme_override_font_sizes/font_size=52
+theme_override_colors/font_color=Color(1, 0.788, 0.263, 1)
+theme_override_colors/font_shadow_color=Color(0.55, 0.33, 0.02, 0.55)
+theme_override_constants/shadow_offset_y=4
+theme_override_colors/font_outline_color=Color(0.043137, 0.035294, 0.015686, 0.95)
+theme_override_constants/outline_size=7
+text="HordeSurvival 3D"
+horizontal_alignment=1
+
+[node name="Subtitle" type="Label" parent="Header"]
+layout_mode=2
+theme_override_font_sizes/font_size=16
+theme_override_colors/font_color=Color(0.663, 0.714, 0.831, 1)
+theme_override_colors/font_outline_color=Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size=3
+text="Survive the horde. Auto-attack. Become unstoppable."
+horizontal_alignment=1
+
+[node name="TopBar" type="HBoxContainer" parent="."]
+layout_mode=1
+anchors_preset=1
+anchor_left=1.0
+anchor_right=1.0
+offset_left=-420.0
+offset_top=14.0
+offset_right=-20.0
+offset_bottom=52.0
+grow_horizontal=0
+mouse_filter=2
+theme_override_constants/separation=8
+alignment=2
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode=1
 anchors_preset=15
 anchor_right=1.0
 anchor_bottom=1.0
+offset_left=16.0
+offset_top=118.0
+offset_right=-16.0
+offset_bottom=-72.0
 grow_horizontal=2
 grow_vertical=2
 
-[node name="Layout" type="VBoxContainer" parent="Center"]
+[node name="Layout" type="Container" parent="Center"]
+custom_minimum_size=Vector2(640, 0)
 layout_mode=2
-theme_override_constants/separation=9
-
-[node name="Title" type="Label" parent="Center/Layout"]
-layout_mode=2
-theme_override_font_sizes/font_size=52
-theme_override_colors/font_color=Color(1.0, 0.84, 0.15, 1)
-theme_override_colors/font_shadow_color=Color(0.85, 0.55, 0.05, 0.45)
-theme_override_constants/shadow_offset_y=3
-theme_override_colors/font_outline_color=Color(0, 0, 0, 0.9)
-theme_override_constants/outline_size=6
-text="HordeSurvival 3D"
-horizontal_alignment=1
-
-[node name="Subtitle" type="Label" parent="Center/Layout"]
-layout_mode=2
-theme_override_font_sizes/font_size=16
-theme_override_colors/font_color=Color(0.65, 0.82, 1, 0.95)
-theme_override_colors/font_outline_color=Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size=3
-text="Survive the horde. Auto-attack. Become unstoppable."
-horizontal_alignment=1
-
-[node name="Spacer" type="Control" parent="Center/Layout"]
-custom_minimum_size=Vector2(0, 12)
-layout_mode=2
+script=ExtResource("10")
+columns=2
+span_first=1
+h_sep=14.0
+v_sep=10.0
 
 [node name="PlayButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 56)
+custom_minimum_size=Vector2(300, 58)
 layout_mode=2
-theme_override_font_sizes/font_size=24
-text="⚔️ PLAY"
+theme_override_font_sizes/font_size=25
+text="âš”ï¸ PLAY"
 
 [node name="CharactersButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="🧙 CHARACTERS"
+text="ðŸ§™ CHARACTERS"
 
 [node name="WeaponsButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="🗡️ WEAPONS"
+text="ðŸ—¡ï¸ WEAPONS"
 
 [node name="StoreButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="🛒 STORE"
+text="ðŸ›’ STORE"
 
 [node name="AchievementsButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="🏆 ACHIEVEMENTS"
+text="ðŸ† ACHIEVEMENTS"
 
 [node name="SettingsButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="⚙️ SETTINGS"
+text="âš™ï¸ SETTINGS"
 
 [node name="UpgradesButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="⭐ UPGRADES"
+text="â­ UPGRADES"
 
 [node name="EndlessCheck" type="CheckBox" parent="Center/Layout"]
+custom_minimum_size=Vector2(300, 44)
 layout_mode=2
-text="♾️ ENDLESS MODE (survive past 15:00)"
+theme_override_font_sizes/font_size=16
+text="â™¾ï¸ ENDLESS MODE (past 15:00)"
 
 [node name="HowToPlayButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="❓ HOW TO PLAY"
+text="â“ HOW TO PLAY"
 
 [node name="QuitButton" type="Button" parent="Center/Layout"]
-custom_minimum_size=Vector2(360, 42)
+custom_minimum_size=Vector2(300, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
-text="🚪 QUIT"
+text="ðŸšª QUIT"
 
 [node name="Notice" type="Label" parent="."]
 layout_mode=1
@@ -131,8 +166,8 @@ anchors_preset=12
 anchor_top=1.0
 anchor_right=1.0
 anchor_bottom=1.0
-offset_top=-85.0
-offset_bottom=-52.0
+offset_top=-84.0
+offset_bottom=-50.0
 grow_horizontal=2
 grow_vertical=0
 theme_override_font_sizes/font_size=16
@@ -148,12 +183,12 @@ anchors_preset=12
 anchor_top=1.0
 anchor_right=1.0
 anchor_bottom=1.0
-offset_top=-50.0
-offset_bottom=-10.0
+offset_top=-48.0
+offset_bottom=-8.0
 grow_horizontal=2
 grow_vertical=0
 theme_override_font_sizes/font_size=13
-theme_override_colors/font_color=Color(0.65, 0.88, 0.75, 1)
+theme_override_colors/font_color=Color(0.549, 0.949, 0.769, 1)
 theme_override_colors/font_outline_color=Color(0, 0, 0, 0.95)
 theme_override_constants/outline_size=3
 horizontal_alignment=1
@@ -166,7 +201,7 @@ vertical_alignment=1
 [node name="WeaponCodex" parent="." instance=ExtResource("6")]
 
 [node name="MetaShop" parent="." instance=ExtResource("4")]
- 
+
 [node name="AchievementPanel" parent="." instance=ExtResource("7")]
 
 [node name="CampaignMenu" parent="." instance=ExtResource("8")]

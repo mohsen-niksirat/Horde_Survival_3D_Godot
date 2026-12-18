@@ -19,7 +19,7 @@ anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
 grow_vertical=2
-color=Color(0, 0, 0, 0.7)
+color=Color(0.019608, 0.023529, 0.039216, 0.76)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode=1
@@ -29,12 +29,15 @@ anchor_bottom=1.0
 grow_horizontal=2
 grow_vertical=2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="ScrollContainer" parent="Center"]
+custom_minimum_size=Vector2(620, 560)
 layout_mode=2
+horizontal_scroll_mode=0
 
 [node name="Layout" type="VBoxContainer" parent="Center/Panel"]
 layout_mode=2
-theme_override_constants/separation=14
+size_flags_horizontal=3
+theme_override_constants/separation=10
 
 [node name="Title" type="Label" parent="Center/Panel/Layout"]
 layout_mode=2
@@ -42,114 +45,184 @@ theme_override_font_sizes/font_size=30
 text="SETTINGS"
 horizontal_alignment=1
 
+[node name="Hint" type="Label" parent="Center/Panel/Layout"]
+layout_mode=2
+theme_override_font_sizes/font_size=13
+text="Changes apply immediately and are saved automatically."
+horizontal_alignment=1
+
+[node name="AudioHeader" type="Label" parent="Center/Panel/Layout"]
+layout_mode=2
+text="AUDIO"
+
 [node name="MasterRow" type="HBoxContainer" parent="Center/Panel/Layout"]
 layout_mode=2
+theme_override_constants/separation=12
 
 [node name="Label" type="Label" parent="Center/Panel/Layout/MasterRow"]
-custom_minimum_size=Vector2(120, 0)
+custom_minimum_size=Vector2(150, 0)
 layout_mode=2
 text="Master"
 
 [node name="MasterSlider" type="HSlider" parent="Center/Panel/Layout/MasterRow"]
-custom_minimum_size=Vector2(220, 24)
+custom_minimum_size=Vector2(220, 36)
 layout_mode=2
+size_flags_horizontal=3
+size_flags_vertical=4
 max_value=1.0
 step=0.05
 value=0.8
 
+[node name="Value" type="Label" parent="Center/Panel/Layout/MasterRow"]
+custom_minimum_size=Vector2(58, 0)
+layout_mode=2
+text="80%"
+horizontal_alignment=2
+
 [node name="MusicRow" type="HBoxContainer" parent="Center/Panel/Layout"]
 layout_mode=2
+theme_override_constants/separation=12
 
 [node name="Label" type="Label" parent="Center/Panel/Layout/MusicRow"]
-custom_minimum_size=Vector2(120, 0)
+custom_minimum_size=Vector2(150, 0)
 layout_mode=2
 text="Music"
 
 [node name="MusicSlider" type="HSlider" parent="Center/Panel/Layout/MusicRow"]
-custom_minimum_size=Vector2(220, 24)
+custom_minimum_size=Vector2(220, 36)
 layout_mode=2
+size_flags_horizontal=3
+size_flags_vertical=4
 max_value=1.0
 step=0.05
 value=0.7
 
+[node name="Value" type="Label" parent="Center/Panel/Layout/MusicRow"]
+custom_minimum_size=Vector2(58, 0)
+layout_mode=2
+text="70%"
+horizontal_alignment=2
+
 [node name="SfxRow" type="HBoxContainer" parent="Center/Panel/Layout"]
 layout_mode=2
+theme_override_constants/separation=12
 
 [node name="Label" type="Label" parent="Center/Panel/Layout/SfxRow"]
-custom_minimum_size=Vector2(120, 0)
+custom_minimum_size=Vector2(150, 0)
 layout_mode=2
 text="SFX"
 
 [node name="SfxSlider" type="HSlider" parent="Center/Panel/Layout/SfxRow"]
-custom_minimum_size=Vector2(220, 24)
+custom_minimum_size=Vector2(220, 36)
 layout_mode=2
+size_flags_horizontal=3
+size_flags_vertical=4
 max_value=1.0
 step=0.05
 value=0.8
 
-[node name="SensRow" type="HBoxContainer" parent="Center/Panel/Layout"]
+[node name="Value" type="Label" parent="Center/Panel/Layout/SfxRow"]
+custom_minimum_size=Vector2(58, 0)
 layout_mode=2
+text="80%"
+horizontal_alignment=2
 
-[node name="Label" type="Label" parent="Center/Panel/Layout/SensRow"]
-custom_minimum_size=Vector2(120, 0)
+[node name="VideoHeader" type="Label" parent="Center/Panel/Layout"]
 layout_mode=2
-text="Look Sens."
+text="GRAPHICS"
 
-[node name="SensSlider" type="HSlider" parent="Center/Panel/Layout/SensRow"]
-custom_minimum_size=Vector2(220, 24)
+[node name="QualityRow" type="HBoxContainer" parent="Center/Panel/Layout"]
 layout_mode=2
-min_value=0.4
-max_value=2.5
-step=0.1
-value=1.0
+theme_override_constants/separation=12
 
-[node name="TouchSensRow" type="HBoxContainer" parent="Center/Panel/Layout"]
+[node name="Label" type="Label" parent="Center/Panel/Layout/QualityRow"]
+custom_minimum_size=Vector2(150, 0)
 layout_mode=2
+text="Quality"
 
-[node name="Label" type="Label" parent="Center/Panel/Layout/TouchSensRow"]
-custom_minimum_size=Vector2(120, 0)
+[node name="QualityOption" type="OptionButton" parent="Center/Panel/Layout/QualityRow"]
+custom_minimum_size=Vector2(220, 44)
 layout_mode=2
-text="Touch Sens."
-
-[node name="TouchSensSlider" type="HSlider" parent="Center/Panel/Layout/TouchSensRow"]
-custom_minimum_size=Vector2(220, 24)
-layout_mode=2
-min_value=0.4
-max_value=2.5
-step=0.1
-value=1.0
-
-[node name="HapticsCheck" type="CheckButton" parent="Center/Panel/Layout"]
-layout_mode=2
-text="Vibration (mobile)"
+size_flags_horizontal=3
 
 [node name="FullscreenCheck" type="CheckButton" parent="Center/Panel/Layout"]
 layout_mode=2
 text="Fullscreen"
 
-[node name="QualityRow" type="HBoxContainer" parent="Center/Panel/Layout"]
-layout_mode=2
-
-[node name="Label" type="Label" parent="Center/Panel/Layout/QualityRow"]
-custom_minimum_size=Vector2(120, 0)
-layout_mode=2
-text="Quality"
-
-[node name="QualityOption" type="OptionButton" parent="Center/Panel/Layout/QualityRow"]
-layout_mode=2
-
 [node name="ShakeCheck" type="CheckButton" parent="Center/Panel/Layout"]
 layout_mode=2
 text="Screen shake"
 
+[node name="ControlsHeader" type="Label" parent="Center/Panel/Layout"]
+layout_mode=2
+text="CONTROLS"
+
+[node name="SensRow" type="HBoxContainer" parent="Center/Panel/Layout"]
+layout_mode=2
+theme_override_constants/separation=12
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/SensRow"]
+custom_minimum_size=Vector2(150, 0)
+layout_mode=2
+text="Look sens."
+
+[node name="SensSlider" type="HSlider" parent="Center/Panel/Layout/SensRow"]
+custom_minimum_size=Vector2(220, 36)
+layout_mode=2
+size_flags_horizontal=3
+size_flags_vertical=4
+min_value=0.4
+max_value=2.5
+step=0.1
+value=1.0
+
+[node name="Value" type="Label" parent="Center/Panel/Layout/SensRow"]
+custom_minimum_size=Vector2(58, 0)
+layout_mode=2
+text="1.0x"
+horizontal_alignment=2
+
+[node name="TouchSensRow" type="HBoxContainer" parent="Center/Panel/Layout"]
+layout_mode=2
+theme_override_constants/separation=12
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/TouchSensRow"]
+custom_minimum_size=Vector2(150, 0)
+layout_mode=2
+text="Touch sens."
+
+[node name="TouchSensSlider" type="HSlider" parent="Center/Panel/Layout/TouchSensRow"]
+custom_minimum_size=Vector2(220, 36)
+layout_mode=2
+size_flags_horizontal=3
+size_flags_vertical=4
+min_value=0.4
+max_value=2.5
+step=0.1
+value=1.0
+
+[node name="Value" type="Label" parent="Center/Panel/Layout/TouchSensRow"]
+custom_minimum_size=Vector2(58, 0)
+layout_mode=2
+text="1.0x"
+horizontal_alignment=2
+
+[node name="HapticsCheck" type="CheckButton" parent="Center/Panel/Layout"]
+layout_mode=2
+text="Vibration (mobile)"
+
+[node name="GameHeader" type="Label" parent="Center/Panel/Layout"]
+layout_mode=2
+text="GAME"
+
 [node name="FeedbackButton" type="Button" parent="Center/Panel/Layout"]
-custom_minimum_size=Vector2(360, 44)
+custom_minimum_size=Vector2(360, 48)
 layout_mode=2
 theme_override_font_sizes/font_size=18
 text="SEND FEEDBACK"
 
 [node name="CloseButton" type="Button" parent="Center/Panel/Layout"]
-custom_minimum_size=Vector2(360, 44)
+custom_minimum_size=Vector2(360, 50)
 layout_mode=2
-theme_override_font_sizes/font_size=18
+theme_override_font_sizes/font_size=19
 text="CLOSE"

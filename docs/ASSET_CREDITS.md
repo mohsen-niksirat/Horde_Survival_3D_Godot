@@ -17,5 +17,20 @@ personal and commercial use. Credit is optional but appreciated.
 Source ZIPs under `assets/models/external/` are **not** committed (large);
 only curated GLB/PNG copies used by the game are in git.
 
+## Bird companions (V33A) — CC BY 3.0
+
+These five GLBs are **not** CC0: they require attribution, which is provided
+here, in `assets/models/companions/LICENSE.txt` and in the Settings sheet
+(`CREDITS_ART`). Changes made: re-exported/renamed for Godot, rescaled and
+tinted at runtime; the crow is static, so its flight motion is code-driven.
+
+| Model | File | Author | License | Source |
+|-------|------|--------|---------|--------|
+| Flying Raven | `assets/models/companions/raven.glb` | Google Data Arts Team (Poly by Google) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [poly.pizza/m/p4puYPVor6](https://poly.pizza/m/p4puYPVor6) |
+| Flying Owl | `assets/models/companions/owl.glb` | Google Data Arts Team | CC BY 3.0 | [poly.pizza/m/LxDvGVarJ2](https://poly.pizza/m/LxDvGVarJ2) |
+| Flying Eagle | `assets/models/companions/eagle.glb` | Google Data Arts Team | CC BY 3.0 | [poly.pizza/m/Ug45M2A4Vv](https://poly.pizza/m/Ug45M2A4Vv) |
+| Hawk Lp Rigged (shipped as Falcon) | `assets/models/companions/falcon.glb` | Sherkiz | CC BY 3.0 | [poly.pizza/m/RkN6MEbP6g](https://poly.pizza/m/RkN6MEbP6g) |
+| Crow | `assets/models/companions/crow.glb` | Poly by Google | CC BY 3.0 | [poly.pizza/m/1MIvWQ5Q3R9](https://poly.pizza/m/1MIvWQ5Q3R9) |
+
 KayKit / Quaternius packs remain on the Phase 3 shortlist for a future pass
 (itch.io / site downloads require interactive browser steps).

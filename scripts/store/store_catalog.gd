@@ -92,7 +92,37 @@ static func get_item(item_id: String) -> Dictionary:
 	for item in ITEMS:
 		if item["id"] == item_id:
 			return item
+	for item in companion_items():
+		if item["id"] == item_id:
+			return item
 	return {}
+
+## Bird companions sold in the storefront, generated from CompanionCatalog so a
+## new bird only has to be described once. The free starter is not sold.
+static func companion_items() -> Array:
+	var out: Array = []
+	for bird in CompanionCatalog.BIRDS:
+		var price := int(bird.get("price", 0))
+		if price <= 0:
+			continue
+		var bird_id := str(bird["id"])
+		out.append({
+			"id": "companion_%s" % bird_id,
+			"name": "%s Companion" % str(bird["name"]),
+			"description": str(bird["desc"]),
+			"kind": "nonconsumable",
+			"currency": "gems",
+			"price": price,
+			"grants": {"unlock_companion": bird_id},
+			"companion": bird_id,
+		})
+	return out
+
+## Everything the storefront shows: gem/money packs first, birds after them.
+static func all_items() -> Array:
+	var out: Array = ITEMS.duplicate()
+	out.append_array(companion_items())
+	return out
 
 static func has_item(item_id: String) -> bool:
 	return not get_item(item_id).is_empty()

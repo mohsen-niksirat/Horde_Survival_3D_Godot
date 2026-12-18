@@ -4,9 +4,36 @@ All notable changes to HordeSurvival 3D are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v2.2.0] - 2026-12-18
+
+### Added
+- **Bird companions (the flock)**: the sphere pet is replaced by five rigged
+  birds — Crow, Raven, Owl, Falcon, Eagle — each with its own shot pattern
+  (rapid / pierce / heavy / bolt / scatter), damage, cooldown, projectile speed,
+  hover height and 3D model. Buying a bird in the store equips it immediately;
+  owned birds get a USE button. Models: Poly Pizza (CC BY 3.0) plus the Google
+  Data Arts Team flyers with morph-target flap cycles; credits in
+  `docs/ASSET_CREDITS.md` and in the Settings sheet.
+- **Store: BIRD COMPANIONS section** listing each bird with its shot pattern,
+  damage, DPS estimate and gem price.
+- **Shared UI kit** (`scripts/ui/ui_kit.gd`) — one palette, glass panels, gold
+  CTA, cyan accents, 48 px touch targets — now drives the main menu, settings,
+  store, pause overlay and HUD.
+- **Responsive main menu**: two-column card grid (`FlowColumns`), animated
+  layered backdrop (gradient sky, aurora ribbons, parallax stars, embers,
+  vignette), gold/gems/best chips and safe-area insets.
+- **Scrollable settings sheet** with AUDIO / GRAPHICS / CONTROLS / GAME sections
+  and live value readouts.
 
 ### Fixed
+- **Android back button closed the game instantly (phone report)**: the engine's
+  default `quit_on_go_back` terminated the process before
+  `NOTIFICATION_WM_GO_BACK_REQUEST` reached the game, so
+  `GameManager.handle_back_request()` never ran. The setting is now off, and a
+  new `back_handler` group lets the topmost visible overlay (settings, tutorial,
+  exit prompt) consume the press before the state machine does.
+- **Settings sheet overflowed a 720 px phone screen** — CLOSE sat below the
+  fold; the panel is now a height-capped scroll container.
 - **Web deploy CI red (Godot 4.7.2 Linux import crash)**: `Deploy Web Build`
   failed at "Import assets (headless)" with `double free or corruption (!prev)`
   (SIGABRT, exit 134) while reimporting `locale/fa.csv` — an intermittent
@@ -16,6 +43,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the headless test run once. The tracked `locale/*.translation` binaries were
   regenerated with Godot 4.7.2 (same messages, serialization from another
   engine build).
+
+### Changed
+- HUD bars, buttons and labels use the shared palette; ability buttons grew to
+  104 px and the pause button to 56 px for thumb use.
+- Pause overlay is a proper card (run stats, gold RESUME, quieter secondary
+  actions) and asks for confirmation before ending a run.
+- Localization: 19 new EN/FA strings (quit prompt, flock shop, stats footer).
 
 ## [v2.1.1] - 2026-12-17
 

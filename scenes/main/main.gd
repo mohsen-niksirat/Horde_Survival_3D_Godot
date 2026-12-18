@@ -185,7 +185,9 @@ func _spawn_pet() -> void:
 	var pet := pet_scene.instantiate()
 	pet.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(pet)
-	pet.setup(player, enemy_manager, projectile_root)
+	# V33A: the flock is data-driven — the shop's selected bird is what flies.
+	var bird_id := StoreManager.selected_companion() if StoreManager != null else ""
+	pet.setup(player, enemy_manager, projectile_root, 1, bird_id)
 
 	# UI bindings
 	$HUD/Hud.bind_player(player)

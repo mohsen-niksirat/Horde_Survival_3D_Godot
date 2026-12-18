@@ -114,10 +114,10 @@ layout_mode=1
 anchors_preset=1
 anchor_left=1.0
 anchor_right=1.0
-offset_left=-64.0
-offset_top=10.0
-offset_right=-12.0
-offset_bottom=54.0
+offset_left=-72.0
+offset_top=8.0
+offset_right=-8.0
+offset_bottom=64.0
 grow_horizontal=0
 theme_override_font_sizes/font_size=20
 text="II"
@@ -197,9 +197,9 @@ anchors_preset=2
 anchor_top=0.5
 anchor_bottom=0.5
 offset_left=16.0
-offset_top=-110.0
-offset_right=130.0
-offset_bottom=110.0
+offset_top=-130.0
+offset_right=146.0
+offset_bottom=130.0
 grow_vertical=2
 
 [node name="AbilityCol" type="VBoxContainer" parent="AbilityPanel"]
@@ -208,7 +208,7 @@ theme_override_constants/separation=14
 alignment=1
 
 [node name="Ability1" type="Button" parent="AbilityPanel/AbilityCol"]
-custom_minimum_size=Vector2(96, 96)
+custom_minimum_size=Vector2(104, 104)
 layout_mode=2
 theme_override_font_sizes/font_size=15
 theme_override_colors/font_outline_color=Color(0, 0, 0, 1)
@@ -217,7 +217,7 @@ text="[Q]
 Meteor"
 
 [node name="Ability2" type="Button" parent="AbilityPanel/AbilityCol"]
-custom_minimum_size=Vector2(96, 96)
+custom_minimum_size=Vector2(104, 104)
 layout_mode=2
 theme_override_font_sizes/font_size=15
 theme_override_colors/font_outline_color=Color(0, 0, 0, 1)
@@ -226,7 +226,7 @@ text="[E]
 Freeze"
 
 [node name="DashButton" type="Button" parent="AbilityPanel/AbilityCol"]
-custom_minimum_size=Vector2(96, 96)
+custom_minimum_size=Vector2(104, 104)
 layout_mode=2
 theme_override_font_sizes/font_size=15
 theme_override_colors/font_outline_color=Color(0, 0, 0, 1)

@@ -55,9 +55,12 @@ func _initialize() -> void:
 	await process_frame
 	var bg: Node2D = menu.get_node_or_null("AnimatedBG")
 	_check(bg != null, "menu animated bg node exists")
-	var orbs: int = bg._orbs.size()
+	# V33A: the backdrop is layered (stars + embers + aurora ribbons).
+	var auroras: int = bg._auroras.size() if bg != null else 0
+	var stars: int = bg._stars.size() if bg != null else 0
 	menu.queue_free()
-	_check(orbs >= 14, "bg orbs spawned (%d)" % orbs)
+	_check(auroras >= 5, "bg aurora ribbons spawned (%d)" % auroras)
+	_check(stars >= 48, "bg star field spawned (%d)" % stars)
 
 	await Teardown.release(self, main, [menu])
 	if failures == 0:

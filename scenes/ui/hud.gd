@@ -126,6 +126,7 @@ func _ready() -> void:
 		if btn != null:
 			btn.focus_mode = Control.FOCUS_NONE
 	pause_button.pressed.connect(_on_pause_pressed)
+	_style_hud()
 	# Connect once here — not in the visibility handler (that re-ran every state change)
 	if not zoom_in_button.pressed.is_connected(_on_zoom_in):
 		zoom_in_button.pressed.connect(_on_zoom_in)
@@ -138,6 +139,33 @@ func _ready() -> void:
 	EventBus.game_state_changed.connect(_on_hud_visibility)
 	EventBus.run_started.connect(_on_run_started_briefing)
 	_build_objective_label()
+
+## V33A: the HUD now shares the menu's visual language — rounded bars with a
+## dark trough, tinted by meaning (HP red, XP cyan, boss ember) — and every
+## touch target is at least 48 px so it can be hit with a thumb while moving.
+func _style_hud() -> void:
+	UIKit.apply_progress(hp_bar, Color(0.909, 0.294, 0.325), Color(0, 0, 0, 0.55))
+	UIKit.apply_progress(xp_bar, UIKit.CYAN, Color(0, 0, 0, 0.55))
+	UIKit.apply_progress(boss_bar, Color(1.0, 0.478, 0.243), Color(0, 0, 0, 0.5))
+	timer_label.add_theme_font_size_override("font_size", 30)
+	timer_label.add_theme_color_override("font_color", UIKit.TEXT)
+	timer_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	timer_label.add_theme_constant_override("outline_size", 5)
+	level_label.add_theme_color_override("font_color", UIKit.GOLD)
+	kills_label.add_theme_color_override("font_color", UIKit.TEXT)
+	kills_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	kills_label.add_theme_constant_override("outline_size", 4)
+	fps_label.add_theme_color_override("font_color", UIKit.TEXT_DIM)
+	UIKit.apply_button(pause_button, "ghost", 20, 52)
+	UIKit.apply_button(fullscreen_button, "secondary", 15, 76)
+	UIKit.apply_button(zoom_in_button, "secondary", 26, 68)
+	UIKit.apply_button(zoom_out_button, "secondary", 26, 68)
+	for ability_btn in [ability1_button, ability2_button, dash_button]:
+		if ability_btn != null:
+			UIKit.apply_button(ability_btn, "secondary", 15, 96)
+	# Pause is the one button a panicking player looks for: give it contrast.
+	pause_button.add_theme_color_override("font_color", UIKit.GOLD)
+	pause_button.add_theme_color_override("font_hover_color", UIKit.GOLD.lightened(0.3))
 
 func _on_run_started_briefing() -> void:
 	var m = RunManager.mission

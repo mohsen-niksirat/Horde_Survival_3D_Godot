@@ -43,6 +43,9 @@ var _index: int = 0
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Back dismisses the tutorial instead of doing nothing (the tree is paused
+	# while it is up, so GameManager would have no live state to fall back to).
+	add_to_group("back_handler")
 	next_button.pressed.connect(_on_next)
 	skip_button.pressed.connect(_on_skip)
 	_steps = TOUCH_STEPS if DisplayServer.is_touchscreen_available() else DESKTOP_STEPS
@@ -87,6 +90,13 @@ func _finish() -> void:
 	get_tree().paused = false
 	_apply_mouse_mode()
 	SaveManager.set_setting(SAVE_KEY, true)
+
+## Android back skips the rest of the tutorial (same path as SKIP).
+func handle_back_request() -> bool:
+	if not visible:
+		return false
+	_finish()
+	return true
 
 func _apply_mouse_mode() -> void:
 	if DisplayServer.is_touchscreen_available():

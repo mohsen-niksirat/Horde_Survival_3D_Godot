@@ -49,6 +49,11 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+; V33A: Android back / gesture-back must NOT quit the app on the first press.
+; With the default (true) the engine terminates the process before
+; NOTIFICATION_WM_GO_BACK_REQUEST reaches InputManager, so the player never
+; sees the pause menu. InputManager + GameManager handle the notification.
+window/handheld/quit_on_go_back=false
 ; V32A: vsync explicitly on — the mobile frame cap in PerformanceManager
 ; (MOBILE_MAX_FPS = 60) backs this up where a phone ignores swap interval.
 window/vsync/vsync_mode=1

@@ -1,0 +1,30 @@
+Bird companion models — third-party licences
+============================================
+
+These five GLB files are not CC0. They are licensed under Creative Commons
+Attribution 3.0 Unported (CC BY 3.0), which requires crediting the author,
+naming the licence, linking to it and stating that changes were made. That
+attribution lives here, in CREDITS.md and in the in-game Settings sheet.
+
+Flying Raven  -> assets/models/companions/raven.glb
+Flying Owl    -> assets/models/companions/owl.glb
+Flying Eagle  -> assets/models/companions/eagle.glb
+  Author : Google Data Arts Team (Poly by Google)
+  Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Source : https://poly.pizza  (models p4puYPVor6, LxDvGVarJ2, Ug45M2A4Vv)
+  Changes: re-exported as .glb for Godot, renamed, rescaled and tinted at
+           runtime; flap cycle played through the imported AnimationPlayer.
+
+Crow  -> assets/models/companions/crow.glb
+  Author : Poly by Google
+  Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Source : https://poly.pizza/m/1MIvWQ5Q3R9
+  Changes: renamed, rescaled and tinted at runtime; the model is static, so
+           flight motion (hover, bank, wing beat) is driven by code.
+
+Hawk Lp Rigged  -> assets/models/companions/falcon.glb
+  Author : Sherkiz
+  Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Source : https://poly.pizza/m/RkN6MEbP6g
+  Changes: renamed (falcon.glb), rescaled and tinted at runtime; uses the
+           imported "metarig|Fly" skeleton clip.

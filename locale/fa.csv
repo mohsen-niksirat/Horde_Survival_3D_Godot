@@ -68,3 +68,22 @@ SHOP_OWNED,خریده‌شده
 SHOP_BOUGHT,خرید موفق: {name}
 SHOP_FAILED,خرید انجام نشد: {reason}
 META_RECORDS,بهترین: {best} · موج {wave} · کمبو {combo} · سطح {level} · کشته {kills}
+MENU_QUIT_TITLE,از میدان بیرون بروم؟
+MENU_QUIT_BODY,طلا و پیشرفت شما ذخیره شده است.
+MENU_QUIT_YES,خروج
+MENU_QUIT_NO,بمانم
+MENU_STAT_WINS,%d برد
+MENU_STAT_KILLS,%d کشته
+MENU_STAT_ACH,%d دستاورد
+MENU_STAT_RUNS,%d دور
+MENU_STAT_MISSIONS,%d/8 ماموریت
+SHOP_USE,استفاده
+SHOP_EQUIPPED,در حال پرواز
+SHOP_COMPANIONS_TITLE,یاران پرنده
+SHOP_SUPPLIES_TITLE,لوازم
+SHOP_COMPANION_EQUIPPED,%s اکنون همراه شما پرواز می‌کند
+SHOP_COMPANION_LOCKED,اول این پرنده را بخرید
+PAUSE_EXIT_TITLE,این دور تمام شود؟
+PAUSE_EXIT_BODY,طلا، کشته‌ها و رکورد زمان ذخیره می‌شوند؛ اما دور همین‌جا تمام می‌شود.
+CREDITS_ART,هنر: Poly Pizza / Google Data Arts Team، Sherkiz، Quaternius (CC BY 3.0 / CC0)
+MENU_STAT_ENDLESS,بهترین بی‌پایان: %d دقیقه

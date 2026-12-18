@@ -142,12 +142,17 @@ func _on_game_state_changed(_new_state: int, _old: int) -> void:
 	pass
 
 ## Android hardware/gesture back button.
+## - Any visible overlay tag (settings during a pause, the tutorial, an exit
+##   prompt) consumes the press first, because the state machine alone would
+##   resume gameplay underneath a panel that is still on screen.
 ## - In a run (PLAYING/BOSS): pause the game.
 ## - In pause / level-up: return to the previous state.
 ## - In the main menu: let the menu close its topmost panel; if nothing is
 ##   open, ask for exit confirmation.
 ## Returns true when the event was consumed.
 func handle_back_request() -> bool:
+	if _forward_back_to_ui():
+		return true
 	match state:
 		State.PLAYING, State.BOSS:
 			pause_game()
@@ -172,3 +177,25 @@ func handle_back_request() -> bool:
 			return true
 		_:
 			return false
+
+## Give the topmost visible overlay in the "back_handler" group a chance to
+## consume the press. Nodes register themselves when they behave like a modal
+## sheet (settings, tutorial, confirmation prompt) so the hardware back button
+## can never close something the player cannot see.
+func _forward_back_to_ui() -> bool:
+	var tree := get_tree()
+	if tree == null:
+		return false
+	var handlers: Array = tree.get_nodes_in_group("back_handler")
+	# Later siblings sit on top of earlier ones; walk the list backwards.
+	for i in range(handlers.size() - 1, -1, -1):
+		var node = handlers[i]
+		if node == null or not is_instance_valid(node):
+			continue
+		if not node.has_method("handle_back_request"):
+			continue
+		if node is CanvasItem and not (node as CanvasItem).is_visible_in_tree():
+			continue
+		if bool(node.call("handle_back_request")):
+			return true
+	return false
