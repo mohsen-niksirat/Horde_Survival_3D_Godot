@@ -23,6 +23,13 @@ func _initialize() -> void:
 	wm.stop()
 	em.clear_all()
 	player.weapon_controller.weapons.clear()
+	# V33A: the bird companion shoots on its own and can finish a freshly split
+	# minion before the assertion below reads the count. These tests are about
+	# EnemyManager, so the flock sits them out.
+	var pet := main.get_node_or_null("Pet")
+	if pet != null:
+		pet.queue_free()
+		await process_frame
 
 	var drone: EnemyData = load("res://data/enemies/basic_drone.tres")
 
