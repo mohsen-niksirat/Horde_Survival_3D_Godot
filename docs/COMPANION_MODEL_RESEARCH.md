@@ -1,5 +1,11 @@
 # Free 3D Bird Models for Godot 4 — Verified Direct-Download Survey
 
+> **What shipped** (v2.2.0): Crow (Poly by Google), Flying Raven / Flying Owl /
+> Flying Eagle (Google Data Arts Team) and **Hawk by jeremy** as the falcon. The
+> survey below also covers the skinned “Hawk Lp Rigged” by Sherkiz, which was
+> evaluated but could not be scaled reliably (skeleton-bound AABB), so it is not
+> in the build. Licences/attribution: `docs/ASSET_CREDITS.md`.
+
 **Research date:** 2026-12-18
 **Scope question:** Which freely/permissively licensed bird models (GLB/glTF) can be fetched from a *direct binary URL* and shipped in a Godot 4 game, covering at least 5 distinct species from small (crow) to large (eagle), preferably with flying/idle clips?
 **Overall confidence:** High. Every URL below was fetched twice — once with `HEAD` for status/content-type, once with `GET` to parse the GLB header and animation table. License/author strings come from the model's own page (Poly Pizza), not from a blog.

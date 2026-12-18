@@ -22,9 +22,12 @@ Crow  -> assets/models/companions/crow.glb
   Changes: renamed, rescaled and tinted at runtime; the model is static, so
            flight motion (hover, bank, wing beat) is driven by code.
 
-Hawk Lp Rigged  -> assets/models/companions/falcon.glb
-  Author : Sherkiz
+Hawk  -> assets/models/companions/falcon.glb
+  Author : jeremy
   Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
-  Source : https://poly.pizza/m/RkN6MEbP6g
-  Changes: renamed (falcon.glb), rescaled and tinted at runtime; uses the
-           imported "metarig|Fly" skeleton clip.
+  Source : https://poly.pizza/m/0qIgSrL5qEn
+  Changes: renamed (falcon.glb), rescaled and tinted at runtime; the model is
+           static, so flight motion (hover, bank, roll) is driven by code.
+           (The skinned "Hawk Lp Rigged" by Sherkiz was evaluated first but its
+           skeleton-bound AABB could not be normalised reliably, so the static
+           hawk ships instead.)

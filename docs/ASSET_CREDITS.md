@@ -29,7 +29,7 @@ tinted at runtime; the crow is static, so its flight motion is code-driven.
 | Flying Raven | `assets/models/companions/raven.glb` | Google Data Arts Team (Poly by Google) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [poly.pizza/m/p4puYPVor6](https://poly.pizza/m/p4puYPVor6) |
 | Flying Owl | `assets/models/companions/owl.glb` | Google Data Arts Team | CC BY 3.0 | [poly.pizza/m/LxDvGVarJ2](https://poly.pizza/m/LxDvGVarJ2) |
 | Flying Eagle | `assets/models/companions/eagle.glb` | Google Data Arts Team | CC BY 3.0 | [poly.pizza/m/Ug45M2A4Vv](https://poly.pizza/m/Ug45M2A4Vv) |
-| Hawk Lp Rigged (shipped as Falcon) | `assets/models/companions/falcon.glb` | Sherkiz | CC BY 3.0 | [poly.pizza/m/RkN6MEbP6g](https://poly.pizza/m/RkN6MEbP6g) |
+| Hawk (shipped as Falcon) | `assets/models/companions/falcon.glb` | jeremy | CC BY 3.0 | [poly.pizza/m/0qIgSrL5qEn](https://poly.pizza/m/0qIgSrL5qEn) |
 | Crow | `assets/models/companions/crow.glb` | Poly by Google | CC BY 3.0 | [poly.pizza/m/1MIvWQ5Q3R9](https://poly.pizza/m/1MIvWQ5Q3R9) |
 
 KayKit / Quaternius packs remain on the Phase 3 shortlist for a future pass
